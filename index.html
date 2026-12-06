@@ -1,0 +1,4705 @@
+<!doctype html>
+<html lang="nb">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Serverrommet">
+  <meta name="theme-color" content="#FFFFFF">
+  <title>Serverrommet</title>
+  <meta name="description" content="Bygg din egen AI-startup fra et lite serverrom til børsnotering.">
+  <meta property="og:title" content="Serverrommet">
+  <meta property="og:description" content="Bygg din egen AI-startup fra et lite serverrom til børsnotering.">
+  <meta property="og:type" content="website">
+  <style>
+    :root {
+      --bg-canvas: #F3F5F8;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #EEF2F6;
+      --border-hairline: #DCE2EA;
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #64748B;
+      --accent: #1D4ED8;
+      --accent-soft: #EFF6FF;
+      --accent-text: #FFFFFF;
+      --success: #047857;
+      --success-soft: #ECFDF5;
+      --warning: #B45309;
+      --warning-soft: #FFFBEB;
+      --danger: #B91C1C;
+      --danger-soft: #FEF2F2;
+      --radius-card: 16px;
+      --radius-btn: 12px;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-left: env(safe-area-inset-left, 0px);
+      --safe-right: env(safe-area-inset-right, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.45;
+      touch-action: manipulation;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      min-height: 48px;
+      border: none;
+      cursor: pointer;
+      touch-action: manipulation;
+      user-select: none;
+      transition: transform 0.12s ease, opacity 0.12s ease, background-color 0.12s ease;
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.98);
+      opacity: 0.9;
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .app-shell {
+      max-width: 460px;
+      min-height: 100dvh;
+      margin: 0 auto;
+      background-color: var(--bg-canvas);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      border-left: 1px solid var(--border-hairline);
+      border-right: 1px solid var(--border-hairline);
+    }
+
+    @media (max-width: 460px) {
+      .app-shell {
+        border-left: none;
+        border-right: none;
+      }
+    }
+
+    /* Topplinje */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background-color: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-hairline);
+      padding: calc(10px + var(--safe-top)) calc(14px + var(--safe-right)) 10px calc(14px + var(--safe-left));
+    }
+
+    .resource-row {
+      display: grid;
+      grid-template-columns: 1.3fr 0.9fr 0.65fr 0.75fr;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .resource-item {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .resource-label {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+
+    .resource-value {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .resource-value.negative {
+      color: var(--danger);
+    }
+
+    .hype-row {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--bg-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .hype-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .hype-icons {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .hype-icon {
+      width: 16px;
+      height: 16px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--border-hairline);
+    }
+
+    .hype-icon.active {
+      color: var(--warning);
+    }
+
+    .hype-caption {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .calendar-caption {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    /* Hovedinnhold */
+    .main-content {
+      flex: 1;
+      padding: 14px calc(14px + var(--safe-right)) calc(88px + var(--safe-bottom)) calc(14px + var(--safe-left));
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-card);
+      padding: 16px;
+    }
+
+    .section-title {
+      margin: 0 0 10px 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .section-title.hold-target {
+      user-select: none;
+      -webkit-user-select: none;
+      cursor: default;
+    }
+
+    .section-sub {
+      margin: -6px 0 12px 0;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    /* Kontrakt-kort */
+    .contract-card {
+      background-color: var(--accent-soft);
+      border: 1px solid #BFDBFE;
+    }
+
+    .contract-card.active {
+      background-color: var(--success-soft);
+      border-color: #A7F3D0;
+    }
+
+    .contract-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    /* Lab-merke og aktivt forskningskort */
+    .lab-badge-card {
+      background-color: var(--accent-soft);
+      border: 1px solid #BFDBFE;
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+    }
+
+    .lab-badge-title {
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .lab-badge-meta {
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    /* Rival markedsandel-stolpe */
+    .share-bar-wrap {
+      width: 100%;
+      height: 12px;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 8px 0;
+      display: flex;
+    }
+
+    .share-bar-player {
+      height: 100%;
+      background-color: var(--accent);
+      transition: width 0.25s ease;
+    }
+
+    .share-legend {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--text-secondary);
+      gap: 8px;
+    }
+
+    .rival-status-tag {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      background-color: var(--bg-subtle);
+      color: var(--text-secondary);
+    }
+
+    .rival-status-tag.leader {
+      background-color: var(--success-soft);
+      color: var(--success);
+    }
+
+    .rival-status-tag.behind {
+      background-color: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    /* Valg-rutenett */
+    .option-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .choice-btn {
+      background-color: var(--bg-subtle);
+      color: var(--text-primary);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-btn);
+      padding: 10px 12px;
+      min-height: 54px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      text-align: left;
+      gap: 2px;
+    }
+
+    .choice-btn.selected {
+      background-color: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .choice-name {
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .choice-meta {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      line-height: 1.2;
+    }
+
+    .choice-btn.selected .choice-meta {
+      color: var(--accent);
+    }
+
+    /* Markedsføring */
+    .campaign-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .campaign-btn {
+      width: 100%;
+      min-height: 54px;
+      background-color: var(--bg-subtle);
+      color: var(--text-primary);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-btn);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      text-align: left;
+      gap: 4px;
+    }
+
+    .campaign-btn.selected {
+      background-color: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .campaign-top {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .campaign-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .campaign-btn.selected .campaign-name {
+      color: var(--accent);
+    }
+
+    .campaign-cost {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .campaign-desc {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      line-height: 1.3;
+    }
+
+    .campaign-warn {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--warning);
+      line-height: 1.3;
+    }
+
+    /* Notatbok-hint */
+    .notebook-hint {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background-color: var(--bg-subtle);
+      font-size: 13px;
+      color: var(--text-secondary);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .notebook-hint-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .notebook-apply-btn {
+      width: 100%;
+      min-height: 48px;
+      border-radius: var(--radius-btn);
+      background-color: var(--bg-surface);
+      color: var(--accent);
+      border: 1px solid #BFDBFE;
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    /* Fremskritt og beslutningsstøtte */
+    .mini-progress-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .mini-progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 12px;
+      color: var(--text-secondary);
+      gap: 8px;
+    }
+
+    .mini-progress-header strong {
+      color: var(--text-primary);
+    }
+
+    .mini-progress-track {
+      width: 100%;
+      height: 8px;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .mini-progress-fill {
+      height: 100%;
+      background-color: var(--accent);
+      transition: width 0.25s ease;
+    }
+
+    .mini-progress-fill.done {
+      background-color: var(--success);
+    }
+
+    .prelaunch-box {
+      padding: 12px;
+      border-radius: 12px;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+    }
+
+    .prelaunch-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .prelaunch-status {
+      font-weight: 700;
+      padding: 6px 8px;
+      border-radius: 8px;
+    }
+
+    .prelaunch-status.ok {
+      background-color: var(--success-soft);
+      color: var(--success);
+    }
+
+    .prelaunch-status.warn {
+      background-color: var(--warning-soft);
+      color: var(--warning);
+    }
+
+    .prelaunch-status.danger {
+      background-color: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    /* Poengfordeling */
+    .points-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .points-remaining {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .points-remaining.warn {
+      color: var(--warning);
+    }
+
+    .stat-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-top: 1px solid var(--bg-subtle);
+      gap: 10px;
+    }
+
+    .stat-row:first-of-type {
+      border-top: none;
+    }
+
+    .stat-label {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+      flex: 1;
+    }
+
+    .stepper {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .step-btn {
+      width: 48px;
+      height: 48px;
+      min-height: 48px;
+      border-radius: 12px;
+      background-color: var(--bg-subtle);
+      color: var(--text-primary);
+      border: 1px solid var(--border-hairline);
+      font-size: 20px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .step-val {
+      width: 28px;
+      text-align: center;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    /* Teknisk gjeld og handlinger */
+    .debt-box {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .debt-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .debt-value.high {
+      color: var(--danger);
+      font-weight: 700;
+    }
+
+    .toggle-btn {
+      width: 100%;
+      min-height: 48px;
+      border-radius: var(--radius-btn);
+      padding: 10px 14px;
+      background-color: var(--bg-subtle);
+      color: var(--text-primary);
+      border: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-align: left;
+      gap: 10px;
+    }
+
+    .toggle-btn.active {
+      background-color: var(--warning-soft);
+      border-color: var(--warning);
+      color: var(--warning);
+    }
+
+    .toggle-pill {
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .action-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .primary-btn {
+      width: 100%;
+      min-height: 52px;
+      border-radius: var(--radius-btn);
+      background-color: var(--accent);
+      color: var(--accent-text);
+      font-size: 16px;
+      font-weight: 700;
+      padding: 12px 16px;
+    }
+
+    .secondary-btn {
+      width: 100%;
+      min-height: 48px;
+      border-radius: var(--radius-btn);
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+      border: 1px solid var(--border-hairline);
+      padding: 10px 16px;
+    }
+
+    .danger-btn {
+      width: 100%;
+      min-height: 48px;
+      border-radius: var(--radius-btn);
+      background-color: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid #FECACA;
+      padding: 10px 16px;
+    }
+
+    /* Oppgraderinger, Ansatte og Lab kort */
+    .item-card {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .item-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .item-name {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .item-meta-right {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .item-meta-right.done {
+      color: var(--success);
+    }
+
+    .item-effect {
+      margin: 0;
+      font-size: 14px;
+      color: var(--text-primary);
+    }
+
+    .item-req {
+      margin: 0;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .item-req.missing {
+      color: var(--warning);
+      font-weight: 600;
+    }
+
+    .buy-btn {
+      width: 100%;
+      min-height: 48px;
+      margin-top: 4px;
+      border-radius: var(--radius-btn);
+      background-color: var(--accent);
+      color: var(--accent-text);
+      padding: 10px 14px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .buy-btn.secondary {
+      background-color: var(--bg-subtle);
+      color: var(--text-primary);
+      border: 1px solid var(--border-hairline);
+    }
+
+    /* Fremdrift under trening */
+    .progress-track {
+      width: 100%;
+      height: 14px;
+      background-color: var(--bg-subtle);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 12px 0;
+      border: 1px solid var(--border-hairline);
+    }
+
+    .progress-fill {
+      height: 100%;
+      background-color: var(--accent);
+      width: 0%;
+      transition: width 0.25s linear;
+    }
+
+    .training-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .event-feed {
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .event-item {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background-color: var(--bg-subtle);
+      font-size: 13px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .event-delta.pos {
+      color: var(--success);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .event-delta.neg {
+      color: var(--danger);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    /* Resultatskjerm */
+    .score-hero {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--bg-subtle);
+      margin-bottom: 12px;
+    }
+
+    .score-big {
+      font-size: 38px;
+      font-weight: 800;
+      line-height: 1;
+      color: var(--accent);
+    }
+
+    .score-label {
+      font-size: 13px;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .breakthrough-banner {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background-color: var(--success-soft);
+      color: var(--success);
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .notice-banner {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background-color: var(--warning-soft);
+      color: var(--warning);
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .crisis-banner {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background-color: var(--danger-soft);
+      color: var(--danger);
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .kv-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .kv-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 14px;
+      gap: 8px;
+    }
+
+    .kv-key {
+      color: var(--text-secondary);
+    }
+
+    .kv-val {
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .kv-val.pos {
+      color: var(--success);
+    }
+
+    .kv-val.neg {
+      color: var(--danger);
+    }
+
+    .reviews-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 12px 0 16px 0;
+    }
+
+    .review-item {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background-color: var(--bg-subtle);
+      font-size: 13px;
+    }
+
+    .review-site {
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 2px;
+    }
+
+    .review-quote {
+      color: var(--text-secondary);
+    }
+
+    /* Prestasjoner, Notatbok og Utviklerlogg i Selskap */
+    .achievement-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .achievement-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 10px;
+      border-radius: 10px;
+      background-color: var(--bg-subtle);
+      font-size: 13px;
+      gap: 8px;
+      color: var(--text-muted);
+    }
+
+    .achievement-row.unlocked {
+      background-color: var(--success-soft);
+      color: var(--text-primary);
+    }
+
+    .achievement-badge {
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      color: var(--text-muted);
+    }
+
+    .achievement-row.unlocked .achievement-badge {
+      color: var(--success);
+    }
+
+    .log-box {
+      font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+      font-size: 12px;
+      background-color: var(--bg-subtle);
+      border-radius: 10px;
+      padding: 12px;
+      color: var(--text-primary);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      word-break: break-word;
+    }
+
+    .notebook-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .notebook-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background-color: var(--bg-subtle);
+      font-size: 13px;
+      gap: 8px;
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .history-row {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background-color: var(--bg-subtle);
+      font-size: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .history-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .history-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    /* Streak-prikker i Investorbrev */
+    .streak-dots {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin: 14px 0;
+    }
+
+    .streak-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 999px;
+      background-color: var(--bg-subtle);
+      border: 2px solid var(--border-hairline);
+    }
+
+    .streak-dot.active {
+      background-color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    /* Varsel om opplåst prestasjon */
+    .achievement-toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(68px + var(--safe-bottom));
+      transform: translateX(-50%);
+      width: calc(100% - 28px);
+      max-width: 432px;
+      z-index: 40;
+      background-color: var(--text-primary);
+      color: #FFFFFF;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    /* Modaler */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background-color: rgba(15, 23, 42, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 400px;
+      max-height: 85dvh;
+      overflow-y: auto;
+      background-color: var(--bg-surface);
+      border-radius: 20px;
+      padding: 20px;
+      border: 1px solid var(--border-hairline);
+    }
+
+    .surprise-choice-btn {
+      width: 100%;
+      min-height: 54px;
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: var(--radius-btn);
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      color: var(--text-primary);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .surprise-choice-title {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .surprise-choice-desc {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      line-height: 1.35;
+    }
+
+    /* Fast bunnmeny (5 faner) */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 460px;
+      z-index: 30;
+      background-color: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border-hairline);
+      padding: 6px calc(6px + var(--safe-right)) calc(6px + var(--safe-bottom)) calc(6px + var(--safe-left));
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 2px;
+    }
+
+    .nav-btn {
+      min-height: 50px;
+      background: transparent;
+      color: var(--text-muted);
+      border-radius: 10px;
+      padding: 4px 2px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .nav-btn.active {
+      color: var(--accent);
+      background-color: var(--accent-soft);
+    }
+
+    .nav-btn svg {
+      width: 20px;
+      height: 20px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+
+    .nav-label {
+      font-size: 10.5px;
+      font-weight: 600;
+      line-height: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Topplinje -->
+    <header class="top-bar">
+      <div class="resource-row">
+        <div class="resource-item">
+          <span class="resource-label">Penger</span>
+          <span id="res-money" class="resource-value tabular">25 000 kr</span>
+        </div>
+        <div class="resource-item">
+          <span class="resource-label">Brukere</span>
+          <span id="res-users" class="resource-value tabular">0</span>
+        </div>
+        <div class="resource-item">
+          <span class="resource-label">Rykte</span>
+          <span id="res-rep" class="resource-value tabular">20</span>
+        </div>
+        <div class="resource-item">
+          <span class="resource-label">R.kraft</span>
+          <span id="res-compute" class="resource-value tabular">10</span>
+        </div>
+      </div>
+      <div class="hype-row">
+        <div class="hype-left">
+          <div id="hype-icons" class="hype-icons" aria-label="Hype-nivå"></div>
+          <span id="hype-text" class="hype-caption tabular">Hype 0/5 (+0 %)</span>
+        </div>
+        <span id="calendar-text" class="calendar-caption tabular">År 1 · Jan · Mnd 1</span>
+      </div>
+    </header>
+
+    <!-- Hovedinnhold -->
+    <main id="main-content" class="main-content"></main>
+
+    <!-- Prestasjon-varsel -->
+    <div id="achievement-toast" class="achievement-toast hidden" role="status" aria-live="polite"></div>
+
+    <!-- Bunnmeny -->
+    <nav class="bottom-nav" aria-label="Hovedmeny">
+      <button type="button" class="nav-btn active" data-tab="kontor">
+        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>
+        <span class="nav-label">Kontor</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="oppgraderinger">
+        <svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+        <span class="nav-label">Oppgrader</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="ansatte">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-6 8-6s8 2 8 6"/></svg>
+        <span class="nav-label">Ansatte</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="lab">
+        <svg viewBox="0 0 24 24"><path d="M9 3h6M10 3v5l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3"/></svg>
+        <span class="nav-label">Lab</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="selskap">
+        <svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6"/></svg>
+        <span class="nav-label">Selskap</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Offline-velkomstmodal -->
+  <div id="offline-modal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="offline-title">
+    <div class="modal-card">
+      <h2 id="offline-title" class="section-title">Velkommen tilbake</h2>
+      <p id="offline-desc" class="section-sub" style="margin-bottom: 14px;"></p>
+      <button type="button" id="offline-close-btn" class="primary-btn">Fortsett</button>
+    </div>
+  </div>
+
+  <!-- Overraskelsen-modal -->
+  <div id="surprise-modal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="surprise-title">
+    <div class="modal-card">
+      <h2 id="surprise-title" class="section-title"></h2>
+      <p id="surprise-desc" class="section-sub" style="margin-bottom: 14px;"></p>
+      <div id="surprise-actions" class="action-stack"></div>
+    </div>
+  </div>
+
+  <!-- Investorbrev-modal -->
+  <div id="investor-modal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="investor-title">
+    <div class="modal-card">
+      <h2 id="investor-title" class="section-title">Investorbrev</h2>
+      <p id="investor-desc" class="section-sub" style="margin-bottom: 6px;"></p>
+      <div id="investor-dots" class="streak-dots" aria-label="Daglig streak"></div>
+      <p id="investor-streak-text" class="item-req" style="text-align: center; margin-bottom: 14px;"></p>
+      <button type="button" id="investor-claim-btn" class="primary-btn">Hent belønning</button>
+    </div>
+  </div>
+
+  <script>
+    "use strict";
+
+    // =========================================================================
+    // KONSTANTER OG FORMLER (samlet øverst i ett objekt)
+    // =========================================================================
+    const SPILL_KONFIG = {
+      lagringNokkel: "save_v1",
+      autolagringMs: 10000,
+      maksOfflineSekunder: 28800,
+      offlineAndelPer90Sek: 0.05,
+      langtTrykkMs: 700,
+      toastVarighetMs: 4500,
+      maksHistorikk: 5,
+
+      kalender: {
+        manederPerAar: 12,
+        maaneder: ["Jan", "Feb", "Mar", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Des"]
+      },
+
+      startVerdier: {
+        penger: 25000,
+        rykte: 20,
+        regnekraft: 10,
+        hype: 0,
+        tekniskGjeld: 0,
+        prestigepoeng: 0
+      },
+
+      tiderSekunder: {
+        standard: 60,
+        skyndDeg: 42,
+        ryddOpp: 30
+      },
+
+      poengSumKrav: 10,
+      omraader: [
+        { id: "data", navn: "Data" },
+        { id: "regnekraft", navn: "Regnekraft" },
+        { id: "sikkerhet", navn: "Sikkerhet" },
+        { id: "brukeropplevelse", navn: "Brukeropplevelse" }
+      ],
+
+      modeller: {
+        chatbot: {
+          id: "chatbot",
+          navn: "Chatbot",
+          regnekraftKrav: 10,
+          prisfaktor: 1.0,
+          ideal: [3, 3, 1, 3]
+        },
+        bildegenerator: {
+          id: "bildegenerator",
+          navn: "Bildegenerator",
+          regnekraftKrav: 25,
+          prisfaktor: 1.6,
+          ideal: [2, 4, 1, 3]
+        },
+        kodeassistent: {
+          id: "kodeassistent",
+          navn: "Kodeassistent",
+          regnekraftKrav: 50,
+          prisfaktor: 2.4,
+          ideal: [4, 3, 2, 1]
+        },
+        stemmeassistent: {
+          id: "stemmeassistent",
+          navn: "Stemmeassistent",
+          regnekraftKrav: 80,
+          prisfaktor: 3.5,
+          ideal: [2, 3, 2, 3]
+        }
+      },
+
+      segmenter: {
+        privatpersoner: {
+          id: "privatpersoner",
+          navn: "Privatpersoner",
+          basisBrukere: 400,
+          betalingPerBruker: 25,
+          justering: [0, 0, -1, 1]
+        },
+        skoler: {
+          id: "skoler",
+          navn: "Skoler",
+          basisBrukere: 250,
+          betalingPerBruker: 80,
+          justering: [0, -1, 1, 0]
+        },
+        bedrifter: {
+          id: "bedrifter",
+          navn: "Bedrifter",
+          basisBrukere: 120,
+          betalingPerBruker: 300,
+          justering: [1, 0, 1, -2]
+        },
+        helsevesen: {
+          id: "helsevesen",
+          navn: "Helsevesen",
+          basisBrukere: 60,
+          betalingPerBruker: 800,
+          justering: [0, 0, 2, -2]
+        }
+      },
+
+      oppgraderinger: [
+        {
+          id: "datapipeline",
+          navn: "Datapipeline",
+          grunnpris: 12000,
+          maksNivaa: 5,
+          kvalitetPerNivaa: 3,
+          regnekraftPerNivaa: 0,
+          ryktePerSyklus: 0,
+          laaserOppModell: null,
+          laaserOppSegment: null,
+          kreverRykte: 0,
+          kreverRegnekraft: 0,
+          kreverOppgradering: null,
+          effektTekst: "+3 kvalitetspoeng per nivå",
+          kravTekst: "Ingen krav"
+        },
+        {
+          id: "gpu_rack",
+          navn: "Ekstra GPU-rack",
+          grunnpris: 18000,
+          maksNivaa: 5,
+          kvalitetPerNivaa: 0,
+          regnekraftPerNivaa: 15,
+          ryktePerSyklus: 0,
+          laaserOppModell: null,
+          laaserOppSegment: null,
+          kreverRykte: 0,
+          kreverRegnekraft: 0,
+          kreverOppgradering: null,
+          effektTekst: "+15 Regnekraft per nivå",
+          kravTekst: "Ingen krav"
+        },
+        {
+          id: "skoleavtale",
+          navn: "Skoleavtale og filter",
+          grunnpris: 35000,
+          maksNivaa: 1,
+          kvalitetPerNivaa: 0,
+          regnekraftPerNivaa: 0,
+          ryktePerSyklus: 5,
+          laaserOppModell: null,
+          laaserOppSegment: "skoler",
+          kreverRykte: 25,
+          kreverRegnekraft: 0,
+          kreverOppgradering: null,
+          effektTekst: "Låser opp Skoler og gir +5 Rykte per syklus",
+          kravTekst: "Rykte 25 eller mer"
+        },
+        {
+          id: "visjonsmotor",
+          navn: "Visjonsmotor",
+          grunnpris: 65000,
+          maksNivaa: 1,
+          kvalitetPerNivaa: 4,
+          regnekraftPerNivaa: 0,
+          ryktePerSyklus: 0,
+          laaserOppModell: "bildegenerator",
+          laaserOppSegment: null,
+          kreverRykte: 0,
+          kreverRegnekraft: 25,
+          kreverOppgradering: null,
+          effektTekst: "Låser opp Bildegenerator og gir +4 kvalitetspoeng",
+          kravTekst: "Regnekraft 25 eller mer"
+        },
+        {
+          id: "sikkerhetsskanning",
+          navn: "Sikkerhetsskanning",
+          grunnpris: 90000,
+          maksNivaa: 3,
+          kvalitetPerNivaa: 4,
+          regnekraftPerNivaa: 0,
+          ryktePerSyklus: 0,
+          laaserOppModell: null,
+          laaserOppSegment: null,
+          kreverRykte: 0,
+          kreverRegnekraft: 0,
+          kreverOppgradering: { id: "skoleavtale", nivaa: 1 },
+          effektTekst: "+4 kvalitetspoeng per nivå",
+          kravTekst: "Krever Skoleavtale og filter"
+        },
+        {
+          id: "kodeindeksering",
+          navn: "Kodeindeksering og API",
+          grunnpris: 220000,
+          maksNivaa: 1,
+          kvalitetPerNivaa: 0,
+          regnekraftPerNivaa: 0,
+          ryktePerSyklus: 0,
+          laaserOppModell: "kodeassistent",
+          laaserOppSegment: "bedrifter",
+          kreverRykte: 100,
+          kreverRegnekraft: 45,
+          kreverOppgradering: null,
+          effektTekst: "Låser opp Kodeassistent og Bedrifter",
+          kravTekst: "Rykte 100 og Regnekraft 45"
+        },
+        {
+          id: "datasenter",
+          navn: "Datasenter-klynge",
+          grunnpris: 180000,
+          maksNivaa: 5,
+          kvalitetPerNivaa: 0,
+          regnekraftPerNivaa: 35,
+          ryktePerSyklus: 0,
+          laaserOppModell: null,
+          laaserOppSegment: null,
+          kreverRykte: 0,
+          kreverRegnekraft: 0,
+          kreverOppgradering: { id: "gpu_rack", nivaa: 2 },
+          effektTekst: "+35 Regnekraft per nivå",
+          kravTekst: "Krever Ekstra GPU-rack nivå 2"
+        },
+        {
+          id: "medisinsk_talemodul",
+          navn: "Medisinsk talemodul",
+          grunnpris: 850000,
+          maksNivaa: 1,
+          kvalitetPerNivaa: 0,
+          regnekraftPerNivaa: 0,
+          ryktePerSyklus: 0,
+          laaserOppModell: "stemmeassistent",
+          laaserOppSegment: "helsevesen",
+          kreverRykte: 0,
+          kreverRegnekraft: 75,
+          kreverOppgradering: { id: "kodeindeksering", nivaa: 1 },
+          effektTekst: "Låser opp Stemmeassistent og Helsevesen",
+          kravTekst: "Kodeindeksering og Regnekraft 75"
+        }
+      ],
+
+      ansatte: [
+        {
+          id: "dataingenior",
+          navn: "Dataingeniør",
+          lonn: 8000,
+          kvalitetBonus: 5,
+          kvalitetDataIdeal3Bonus: 7,
+          dataIdealTerskel: 3,
+          uxBonus: 0,
+          straffReduksjon: 0,
+          regnekraftBonus: 0,
+          effektTekst: "+5 kvalitetspoeng (+7 hvis modellens ideal for Data er 3 eller mer)"
+        },
+        {
+          id: "ux_designer",
+          navn: "UX-designer",
+          lonn: 11000,
+          kvalitetBonus: 5,
+          kvalitetDataIdeal3Bonus: 5,
+          dataIdealTerskel: 99,
+          uxBonus: 0.10,
+          straffReduksjon: 0,
+          regnekraftBonus: 0,
+          effektTekst: "+5 kvalitetspoeng og +10 % brukere"
+        },
+        {
+          id: "sikkerhetsekspert",
+          navn: "Sikkerhetsekspert",
+          lonn: 18000,
+          kvalitetBonus: 6,
+          kvalitetDataIdeal3Bonus: 6,
+          dataIdealTerskel: 99,
+          uxBonus: 0,
+          straffReduksjon: 0.5,
+          regnekraftBonus: 0,
+          effektTekst: "+6 kvalitetspoeng og 50 % lavere straff ved negative hendelser"
+        },
+        {
+          id: "ml_arkitekt",
+          navn: "ML-arkitekt",
+          lonn: 35000,
+          kvalitetBonus: 7,
+          kvalitetDataIdeal3Bonus: 7,
+          dataIdealTerskel: 99,
+          uxBonus: 0,
+          straffReduksjon: 0,
+          regnekraftBonus: 15,
+          effektTekst: "+15 Regnekraft og +7 kvalitetspoeng"
+        }
+      ],
+
+      lab: {
+        prosjekter: [
+          {
+            id: "bedre_treningsdata",
+            nummer: 1,
+            navn: "Bedre treningsdata",
+            kostnad: 40000,
+            sykluser: 2,
+            kreverProsjekt: null,
+            kreverRykte: 0,
+            kvalitetBonus: 3,
+            driftsReduksjon: 0,
+            brukerBonus: 0,
+            suksessBonus: 0,
+            regnekraftBonus: 0,
+            gjennombruddMultiplikator: 1.5,
+            effektTekst: "+3 kvalitetspoeng resten av runden",
+            kravTekst: "Ingen krav"
+          },
+          {
+            id: "effektiv_inferens",
+            nummer: 2,
+            navn: "Effektiv inferens",
+            kostnad: 60000,
+            sykluser: 3,
+            kreverProsjekt: "bedre_treningsdata",
+            kreverRykte: 0,
+            kvalitetBonus: 0,
+            driftsReduksjon: 0.20,
+            brukerBonus: 0,
+            suksessBonus: 0,
+            regnekraftBonus: 0,
+            gjennombruddMultiplikator: 1.5,
+            effektTekst: "Driftskostnad per syklus −20 %",
+            kravTekst: "Krever prosjekt 1 (Bedre treningsdata)"
+          },
+          {
+            id: "brukerforskning",
+            nummer: 3,
+            navn: "Brukerforskning",
+            kostnad: 90000,
+            sykluser: 3,
+            kreverProsjekt: null,
+            kreverRykte: 0,
+            kvalitetBonus: 0,
+            driftsReduksjon: 0,
+            brukerBonus: 0.10,
+            suksessBonus: 0,
+            regnekraftBonus: 0,
+            gjennombruddMultiplikator: 1.5,
+            effektTekst: "+10 % brukere resten av runden",
+            kravTekst: "Ingen krav"
+          },
+          {
+            id: "tryggere_modeller",
+            nummer: 4,
+            navn: "Tryggere modeller",
+            kostnad: 150000,
+            sykluser: 4,
+            kreverProsjekt: null,
+            kreverRykte: 60,
+            kvalitetBonus: 0,
+            driftsReduksjon: 0,
+            brukerBonus: 0,
+            suksessBonus: 0.05,
+            regnekraftBonus: 0,
+            gjennombruddMultiplikator: 1.5,
+            effektTekst: "+0,05 på suksessgrad (gjennombrudd)",
+            kravTekst: "Krever Rykte 60"
+          },
+          {
+            id: "egne_brikker",
+            nummer: 5,
+            navn: "Egne brikker",
+            kostnad: 300000,
+            sykluser: 5,
+            kreverProsjekt: "effektiv_inferens",
+            kreverRykte: 0,
+            kvalitetBonus: 0,
+            driftsReduksjon: 0,
+            brukerBonus: 0,
+            suksessBonus: 0,
+            regnekraftBonus: 20,
+            gjennombruddMultiplikator: 1.5,
+            effektTekst: "+20 Regnekraft resten av runden",
+            kravTekst: "Krever prosjekt 2 (Effektiv inferens)"
+          },
+          {
+            id: "gjennombrudd_algoritme",
+            nummer: 6,
+            navn: "Gjennombrudd-algoritme",
+            kostnad: 600000,
+            sykluser: 6,
+            kreverProsjekt: "tryggere_modeller",
+            kreverRykte: 0,
+            kvalitetBonus: 0,
+            driftsReduksjon: 0,
+            brukerBonus: 0,
+            suksessBonus: 0,
+            regnekraftBonus: 0,
+            gjennombruddMultiplikator: 1.75,
+            effektTekst: "Gjennombrudd-multiplikator øker fra 1,5 til 1,75",
+            kravTekst: "Krever prosjekt 4 (Tryggere modeller)"
+          }
+        ]
+      },
+
+      markedsforing: [
+        {
+          id: "ingen",
+          navn: "Ingen kampanje",
+          kostnad: 0,
+          brukerBonus: 0,
+          rykteTerskelQ: 0,
+          rykteTap: 0,
+          beskrivelse: "Organisk vekst uten ekstra markedsføringskostnad.",
+          advarsel: null
+        },
+        {
+          id: "liten",
+          navn: "Liten kampanje",
+          kostnad: 10000,
+          brukerBonus: 0.10,
+          rykteTerskelQ: 0,
+          rykteTap: 0,
+          beskrivelse: "+10 % brukere denne lanseringen.",
+          advarsel: null
+        },
+        {
+          id: "stor",
+          navn: "Stor kampanje",
+          kostnad: 50000,
+          brukerBonus: 0.30,
+          rykteTerskelQ: 50,
+          rykteTap: 5,
+          beskrivelse: "+30 % brukere denne lanseringen.",
+          advarsel: "Risiko: Hvis Q er under 50, mister du 5 Rykte (skuffede kunder)."
+        },
+        {
+          id: "influencer",
+          navn: "Influencer-pakke",
+          kostnad: 120000,
+          brukerBonus: 0.60,
+          rykteTerskelQ: 60,
+          rykteTap: 10,
+          beskrivelse: "+60 % brukere denne lanseringen.",
+          advarsel: "Risiko: Hvis Q er under 60, mister du 10 Rykte (skuffede kunder)."
+        }
+      ],
+
+      rival: {
+        navn: "Nordisk Intelligens AS",
+        grunnFaktor: 1.2,
+        syklusVekst: 0.08,
+        storsatsingHver: 6,
+        storsatsingMultiplikator: 1.5,
+        markedslederTerskel: 0.55,
+        markedslederInntektBonus: 0.10,
+        taperTerskel: 0.40,
+        taperBrukerTrekk: 0.10,
+        overskrifter: {
+          markedsleder: [
+            { nettsted: "Digi.no", tekst: "«Serverrommet knuser Nordisk Intelligens AS i brukertall denne uken.»" },
+            { nettsted: "Tek.no", tekst: "«Nordisk Intelligens AS sliter med å følge tempoet til markedslederen.»" },
+            { nettsted: "AI-Nytt", tekst: "«Brukerne velger Serverrommet fremfor Nordisk Intelligens AS.»" }
+          ],
+          jevn: [
+            { nettsted: "Digi.no", tekst: "«Tett kappløp mellom Serverrommet og Nordisk Intelligens AS.»" },
+            { nettsted: "Tek.no", tekst: "«Nordisk Intelligens AS holder stand – markedet er fortsatt delt.»" },
+            { nettsted: "AI-Nytt", tekst: "«Jevn duell om brukerne mot Nordisk Intelligens AS.»" }
+          ],
+          taper: [
+            { nettsted: "Digi.no", tekst: "«Nordisk Intelligens AS tar kraftige jafs av markedet.»" },
+            { nettsted: "Tek.no", tekst: "«Rivalen Nordisk Intelligens AS drar fra i brukervekst.»" },
+            { nettsted: "AI-Nytt", tekst: "«Kundene strømmer til Nordisk Intelligens AS etter siste lansering.»" }
+          ]
+        }
+      },
+
+      prestasjoner: {
+        inntektBonusPerPrestasjon: 0.01,
+        liste: [
+          { id: "forste_lansering", navn: "Første lansering", beskrivelse: "Fullfør din første modellansering." },
+          { id: "ti_lanseringer", navn: "10 lanseringer totalt", beskrivelse: "Lansér 10 modeller totalt." },
+          { id: "femti_lanseringer", navn: "50 lanseringer totalt", beskrivelse: "Lansér 50 modeller totalt." },
+          { id: "kvalitet_80", navn: "Kvalitet 80 eller mer", beskrivelse: "Oppnå kvalitet Q på minst 80." },
+          { id: "kvalitet_95", navn: "Kvalitet 95 eller mer", beskrivelse: "Oppnå kvalitet Q på minst 95." },
+          { id: "fem_gjennombrudd", navn: "5 gjennombrudd totalt", beskrivelse: "Få 5 gjennombrudd totalt." },
+          { id: "hype_5", navn: "Hype på 5", beskrivelse: "Nå maksimalt hype-nivå (5/5)." },
+          { id: "alle_oppgraderinger", navn: "Alle åtte oppgraderinger kjøpt", beskrivelse: "Kjøp alle 8 oppgraderingene minst én gang." },
+          { id: "alle_ansatte", navn: "Alle fire ansatte samtidig", beskrivelse: "Ha alle 4 ansattroller i teamet samtidig." },
+          { id: "en_kontrakt", navn: "Én kontrakt fullført", beskrivelse: "Oppfyll minst én kundekontrakt." },
+          { id: "forste_borsnotering", navn: "Første børsnotering", beskrivelse: "Gjennomfør din første børsnotering." },
+          { id: "markedsandel_70", navn: "Markedsandel over 70 %", beskrivelse: "Oppnå over 70 % markedsandel mot rivalen." }
+        ]
+      },
+
+      investorbrev: {
+        minTimer: 20,
+        resetTimer: 48,
+        grunnBelonning: 5000,
+        maksStreak: 7,
+        streakOkningPerDag: 0.15
+      },
+
+      okonomi: {
+        grunnDriftskostnad: 1500,
+        driftPerOppgraderingsnivaa: 400,
+        oppgraderingsPrisFaktor: 1.6,
+        maksNodfond: 2,
+        nodfondBuffer: 0,
+        konkursGrense: -100000
+      },
+
+      hype: {
+        maks: 5,
+        okHvisQMin: 60,
+        nullstillHvisQUnder: 40,
+        brukerBonusPerNivaa: 0.08
+      },
+
+      tekniskGjeld: {
+        maks: 10,
+        okningSkyndDeg: 2,
+        kriseKostnad: 50000,
+        gjeldEtterKrise: 5
+      },
+
+      kontrakt: {
+        minQ: 55,
+        maksQ: 80,
+        minBonus: 20000,
+        maksBonus: 300000,
+        botFaktor: 0.25
+      },
+
+      overraskelse: {
+        utlosEtterSekunder: 600,
+        utlosEtterLanseringer: 8,
+        alternativA: {
+          tittel: "Teknologigigant kopierer modellen din",
+          beskrivelse: "En internasjonal teknologigigant har lansert en klone av AI-modellen din og tar markedsandeler. Hvordan reagerer dere?",
+          valg: [
+            {
+              id: "a_saksok",
+              tittel: "1. Saksøk for patentbrudd",
+              beskrivelse: "Koster 150 000 kr. 60 % sjanse for å vinne 400 000 kr og +50 Rykte.",
+              kostnad: 150000
+            },
+            {
+              id: "a_sprint",
+              tittel: "2. Rask oppdatering (Sprint)",
+              beskrivelse: "Koster 60 000 kr og −20 Regnekraft i 2 sykluser. Gir +10 kvalitetspoeng på neste modell.",
+              kostnad: 60000
+            },
+            {
+              id: "a_nisje",
+              tittel: "3. Skift nisje",
+              beskrivelse: "Koster 0 kr. Gir −15 Rykte og −25 % brukere på neste modell, men +15 % inntekt i Skoler/Bedrifter resten av runden.",
+              kostnad: 0
+            }
+          ]
+        },
+        alternativB: {
+          tittel: "Modellvektene lekker som åpen kildekode",
+          beskrivelse: "En ukjent kilde har lagt ut modellvektene og koden deres gratis på nett. Hvordan håndterer selskapet krisen?",
+          valg: [
+            {
+              id: "b_omfavn",
+              tittel: "1. Omfavn åpen kildekode",
+              beskrivelse: "Koster 0 kr. −30 % inntekt de neste 3 syklusene, men gir +60 Rykte og +8 kvalitetspoeng resten av runden.",
+              kostnad: 0
+            },
+            {
+              id: "b_steng",
+              tittel: "2. Steng API og send advokater",
+              beskrivelse: "Koster 120 000 kr. Beholder inntekt på eksisterende brukere, men gir −10 Rykte.",
+              kostnad: 120000
+            },
+            {
+              id: "b_bedrift",
+              tittel: "3. Bygg betalt bedriftsversjon",
+              beskrivelse: "Koster 200 000 kr. Gir +30 % inntekt i Bedrifter og Helsevesen resten av runden og +25 Rykte.",
+              kostnad: 200000
+            }
+          ]
+        }
+      },
+
+      prestige: {
+        kravTotalInntekt: 10000000,
+        kravRykte: 400,
+        kvalitetBonusPerPoeng: 0.05,
+        inntektBonusPerPoeng: 0.10
+      },
+
+      treningsHendelser: [
+        { tekst: "Renere treningsdata ga bedre flyt", kvalitetDelta: 2 },
+        { tekst: "En minnelekkasje forsinket finjusteringen", kvalitetDelta: -2 },
+        { tekst: "Smart mellomlagring reddet responstiden", kvalitetDelta: 3 },
+        { tekst: "Kort strømblink i serverracket", kvalitetDelta: -1 },
+        { tekst: "Tidlig bruker testet prototypen og fant en feil", kvalitetDelta: 1 }
+      ],
+
+      formlerTekst: {
+        ideal: "Ideal = modellens ideal + segmentets justering. Negative verdier settes til 0, og Data justeres så summen alltid er 10.",
+        driftskostnad: "Driftskostnad = (1 500 + 400 * antall kjøpte oppgraderingsnivåer) * (0,8 hvis Effektiv inferens er fullført).",
+        treff: "Treff = 1 - (summen av |valgt - ideal| for alle fire områdene) / 20.",
+        totalRegnekraft: "Total regnekraft R = 10 + regnekraft fra oppgraderinger + regnekraft fra ansatte + lab-regnekraft - eventuell sprintkostnad.",
+        kapasitetsfaktor: "Kapasitetsfaktor K = 1 hvis R >= R_m, ellers 0,5 + 0,5 * (R / R_m).",
+        basis: "Basis = 25 + 45 * Treff.",
+        kvalitet: "Kvalitet Q = avrund((Basis + Bonus) * K * (1 + 0,05 * prestigepoeng) * tilfeldig(0,85..1,15)) - tekniskGjeld, begrenset til 1..100.",
+        suksessgrad: "Suksessgrad = begrens(0,10 + 0,009 * (Q - 30) + 0,0005 * rykte + labBonus, 0,05, 0,95). Ved gjennombrudd: *1,5 (eller *1,75 med lab) brukere og inntekt og +5 rykte.",
+        brukere: "Brukere = B_s * (Q / 50) * (1 + rykte / 200) * (1 + uxBonus) * (1 + 0,08 * hype) * gjennombruddFaktor * lab/kampanje/rival-faktorer.",
+        bruttoinntekt: "Bruttoinntekt = Brukere * betaling * P_m * (1 + 0,1 * prestigepoeng) * (1 + 0,01 * prestasjoner) * runde- og rival-faktorer.",
+        netto: "Netto = Bruttoinntekt - lønn - driftskostnad.",
+        rykteendring: "Rykteendring = avrund((Q - 50) / 10) [+ 5 ved gjennombrudd] + oppgraderingsrykte - eventuell kampanjestraff.",
+        rivalBrukere: "Rivalens brukere = B_s * 1,2 * (1 + 0,08 * syklusNummer) [* 1,5 hver 6. syklus].",
+        markedsandel: "Markedsandel = spillerens brukere / (spillerens brukere + rivalens brukere).",
+        investorbrev: "Investorbrev = 5 000 * (1 + gulv(prestigepoeng / 2)) * (1 + 0,15 * (streak - 1))."
+      },
+
+      formler: {
+        begrens: function (verdi, min, maks) {
+          return Math.max(min, Math.min(maks, verdi));
+        },
+
+        beregnIdeal: function (modellId, segmentId) {
+          const modell = SPILL_KONFIG.modeller[modellId];
+          const segment = SPILL_KONFIG.segmenter[segmentId];
+          const ideal = [0, 0, 0, 0];
+          for (let i = 0; i < 4; i++) {
+            ideal[i] = Math.max(0, modell.ideal[i] + segment.justering[i]);
+          }
+          const sum = ideal[0] + ideal[1] + ideal[2] + ideal[3];
+          ideal[0] = Math.max(0, ideal[0] + (10 - sum));
+          return ideal;
+        },
+
+        beregnDriftskostnad: function (totaleOppgraderingsNivaaer, effektivInferensAktiv) {
+          const grunn = SPILL_KONFIG.okonomi.grunnDriftskostnad +
+            SPILL_KONFIG.okonomi.driftPerOppgraderingsnivaa * totaleOppgraderingsNivaaer;
+          const faktor = effektivInferensAktiv ? 0.80 : 1;
+          return Math.round(grunn * faktor);
+        },
+
+        beregnTreff: function (valgt, ideal) {
+          let avvik = 0;
+          for (let i = 0; i < 4; i++) {
+            avvik += Math.abs(valgt[i] - ideal[i]);
+          }
+          return 1 - avvik / 20;
+        },
+
+        beregnTotalRegnekraft: function (oppgraderingRegnekraft, ansattRegnekraft, labRegnekraft, trekk) {
+          return Math.max(0, 10 + oppgraderingRegnekraft + ansattRegnekraft + (labRegnekraft || 0) - (trekk || 0));
+        },
+
+        beregnKapasitetsfaktor: function (totalRegnekraft, regnekraftKrav) {
+          if (totalRegnekraft >= regnekraftKrav) {
+            return 1;
+          }
+          return 0.5 + 0.5 * (totalRegnekraft / regnekraftKrav);
+        },
+
+        beregnBasis: function (treff) {
+          return 25 + 45 * treff;
+        },
+
+        beregnKvalitet: function (basis, bonus, K, prestigepoeng, tilfeldigFaktor, tekniskGjeld) {
+          const raa = (basis + bonus) * K * (1 + SPILL_KONFIG.prestige.kvalitetBonusPerPoeng * prestigepoeng) * tilfeldigFaktor;
+          const medGjeld = Math.round(raa) - tekniskGjeld;
+          return SPILL_KONFIG.formler.begrens(medGjeld, 1, 100);
+        },
+
+        beregnSuksessgrad: function (Q, rykte, labSuksessBonus) {
+          const raa = 0.10 + 0.009 * (Q - 30) + 0.0005 * rykte + (labSuksessBonus || 0);
+          return SPILL_KONFIG.formler.begrens(raa, 0.05, 0.95);
+        },
+
+        beregnBrukere: function (basisBrukere, Q, rykte, uxBonus, hype, erGjennombrudd, gjennombruddMult, ekstraFaktor) {
+          const mult = gjennombruddMult || 1.5;
+          const gjennombruddFaktor = erGjennombrudd ? mult : 1;
+          const hypeFaktor = 1 + SPILL_KONFIG.hype.brukerBonusPerNivaa * hype;
+          const ovrig = ekstraFaktor !== undefined ? ekstraFaktor : 1;
+          return Math.round(
+            basisBrukere * (Q / 50) * (1 + rykte / 200) * (1 + uxBonus) * hypeFaktor * gjennombruddFaktor * ovrig
+          );
+        },
+
+        beregnBruttoinntekt: function (brukere, betalingPerBruker, prisfaktor, prestigepoeng, prestasjonAntall, ekstraFaktor) {
+          const prestFaktor = 1 + (prestasjonAntall || 0) * SPILL_KONFIG.prestasjoner.inntektBonusPerPrestasjon;
+          const ovrig = ekstraFaktor !== undefined ? ekstraFaktor : 1;
+          return Math.round(
+            brukere *
+              betalingPerBruker *
+              prisfaktor *
+              (1 + SPILL_KONFIG.prestige.inntektBonusPerPoeng * prestigepoeng) *
+              prestFaktor *
+              ovrig
+          );
+        },
+
+        beregnNetto: function (bruttoinntekt, lonn, driftskostnad) {
+          return bruttoinntekt - lonn - driftskostnad;
+        },
+
+        beregnRykteendring: function (Q, erGjennombrudd) {
+          return Math.round((Q - 50) / 10) + (erGjennombrudd ? 5 : 0);
+        },
+
+        beregnOppgraderingspris: function (grunnpris, nivaa) {
+          return Math.round(grunnpris * Math.pow(SPILL_KONFIG.okonomi.oppgraderingsPrisFaktor, nivaa - 1));
+        },
+
+        beregnPrestigepoeng: function (totalInntektRunde) {
+          return Math.floor(Math.sqrt(Math.max(0, totalInntektRunde) / 1000000));
+        },
+
+        beregnOfflineInntekt: function (sistePositivNetto, bortetidSekunder) {
+          if (sistePositivNetto <= 0 || bortetidSekunder <= 0) {
+            return 0;
+          }
+          const begrensetTid = Math.min(bortetidSekunder, SPILL_KONFIG.maksOfflineSekunder);
+          return Math.round(SPILL_KONFIG.offlineAndelPer90Sek * sistePositivNetto * (begrensetTid / 90));
+        },
+
+        beregnKontraktKravQ: function (rykte) {
+          return SPILL_KONFIG.formler.begrens(
+            Math.round(SPILL_KONFIG.kontrakt.minQ + rykte * 0.08),
+            SPILL_KONFIG.kontrakt.minQ,
+            SPILL_KONFIG.kontrakt.maksQ
+          );
+        },
+
+        beregnKontraktBonus: function (modellId, segmentId, qKrav) {
+          const modell = SPILL_KONFIG.modeller[modellId];
+          const segment = SPILL_KONFIG.segmenter[segmentId];
+          const verdiIndeks = (modell.prisfaktor - 1) * 0.35 + (segment.betalingPerBruker / 800) * 0.65;
+          const raa = 20000 + (qKrav - 55) * 2500 + verdiIndeks * 140000;
+          const avrundet = Math.round(raa / 1000) * 1000;
+          return SPILL_KONFIG.formler.begrens(avrundet, SPILL_KONFIG.kontrakt.minBonus, SPILL_KONFIG.kontrakt.maksBonus);
+        },
+
+        beregnRivalBrukere: function (basisBrukere, syklusNummer) {
+          const r = SPILL_KONFIG.rival;
+          const storsatsing = syklusNummer > 0 && syklusNummer % r.storsatsingHver === 0;
+          const faktor = storsatsing ? r.storsatsingMultiplikator : 1;
+          return {
+            brukere: Math.round(basisBrukere * r.grunnFaktor * (1 + r.syklusVekst * syklusNummer) * faktor),
+            erStorsatsing: storsatsing
+          };
+        },
+
+        beregnMarkedsandel: function (spillerBrukere, rivalBrukere) {
+          const total = spillerBrukere + rivalBrukere;
+          if (total <= 0) {
+            return 0;
+          }
+          return spillerBrukere / total;
+        },
+
+        beregnInvestorbrevBelonning: function (prestigepoeng, streak) {
+          const inv = SPILL_KONFIG.investorbrev;
+          const prestigeFaktor = 1 + Math.floor(prestigepoeng / 2);
+          const streakFaktor = 1 + inv.streakOkningPerDag * Math.max(0, streak - 1);
+          return Math.round(inv.grunnBelonning * prestigeFaktor * streakFaktor);
+        }
+      }
+    };
+
+    // =========================================================================
+    // TILSTAND OG LAGRING (save_v1)
+    // =========================================================================
+    function lagStandardTilstand() {
+      return {
+        versjon: 2,
+        aktivFane: "kontor",
+        penger: SPILL_KONFIG.startVerdier.penger,
+        rykte: SPILL_KONFIG.startVerdier.rykte,
+        regnekraft: SPILL_KONFIG.startVerdier.regnekraft,
+        hype: SPILL_KONFIG.startVerdier.hype,
+        tekniskGjeld: SPILL_KONFIG.startVerdier.tekniskGjeld,
+        prestigepoeng: SPILL_KONFIG.startVerdier.prestigepoeng,
+        antallBorsnoteringer: 0,
+        nodfondBrukt: 0,
+        opplaasteModeller: ["chatbot"],
+        opplaasteSegmenter: ["privatpersoner"],
+        oppgraderinger: {},
+        ansatte: [],
+        valg: {
+          modellId: "chatbot",
+          segmentId: "privatpersoner",
+          poeng: [3, 3, 1, 3],
+          skyndDeg: false,
+          kampanjeId: "ingen"
+        },
+        forrigeOppsett: null,
+        aktivTrening: null,
+        sisteResultat: null,
+        tilbudtKontrakt: null,
+        aktivKontrakt: null,
+        kontraktIgnorert: false,
+        lab: {
+          aktivtProsjekt: null,
+          fullforteProsjekter: []
+        },
+        rival: {
+          sisteMarkedsandel: null,
+          sisteRivalBrukere: null,
+          nesteEffekt: null
+        },
+        prestasjoner: [],
+        investorbrev: {
+          streak: 0,
+          sistUthentetTid: Date.now()
+        },
+        overraskelse: {
+          utlostDenneRunden: false,
+          venterPaaValg: null,
+          rundeStartTid: Date.now(),
+          rundeLanseringer: 0,
+          rundeTotalInntekt: 0,
+          sprintSykluserRegnekraft: 0,
+          nesteKvalitetBonus: 0,
+          nesteBrukerMultiplikator: 1,
+          skoleBedriftInntektFaktor: 1,
+          apenKildekodeSykluser: 0,
+          permanentRundeKvalitetBonus: 0,
+          bedriftHelseInntektFaktor: 1
+        },
+        notatbok: {},
+        kalender: {
+          aar: 1,
+          maaned: 1,
+          rundeSykluser: 0,
+          totalSykluser: 0
+        },
+        utviklerlogg: {
+          sisteKvalitet: null,
+          sisteTreff: null,
+          sisteSuksessgrad: null,
+          sisteNetto: null,
+          sisteMarkedsandel: null,
+          sisteRivalBrukere: null,
+          sisteKampanjeId: "ingen",
+          sisteKapasitetsfaktor: null
+        },
+        statistikk: {
+          antallLanseringer: 0,
+          antallGjennombrudd: 0,
+          antallKontrakterFullfort: 0,
+          kjopteOppgraderingerUnike: [],
+          totalInntekt: 0,
+          hoyesteKvalitet: 0,
+          sistePositivNetto: 0,
+          sisteBrukere: 0,
+          totaltBrukere: 0,
+          sisteLanseringer: []
+        },
+        sistLagretTidspunkt: Date.now()
+      };
+    }
+
+    let spill = null;
+    let visNullstillKnapp = false;
+    let bekreftNullstill = false;
+    let bekreftBorsnotering = false;
+    let treningsIntervall = null;
+    let langtTrykkTimer = null;
+    let langtTrykkStart = null;
+    let toastTimer = null;
+
+    function lastTilstand() {
+      try {
+        const raa = localStorage.getItem(SPILL_KONFIG.lagringNokkel);
+        if (!raa) {
+          return lagStandardTilstand();
+        }
+        const parset = JSON.parse(raa);
+        const standard = lagStandardTilstand();
+        const gyldigeFaner = ["kontor", "oppgraderinger", "ansatte", "lab", "selskap"];
+        const aktivFane = gyldigeFaner.includes(parset.aktivFane) ? parset.aktivFane : "kontor";
+
+        const parsetStat = parset.statistikk || {};
+        const parsetInv = parset.investorbrev || null;
+        const standardInvTid = parset.sistLagretTidspunkt || Date.now();
+        const rundeSykl = (parset.overraskelse && Number(parset.overraskelse.rundeLanseringer)) || 0;
+        const parsetKal = parset.kalender || null;
+        const sisteResBrukere = (parset.sisteResultat && Number(parset.sisteResultat.brukere)) || 0;
+
+        return {
+          ...standard,
+          ...parset,
+          versjon: 2,
+          aktivFane: aktivFane,
+          oppgraderinger: { ...(parset.oppgraderinger || {}) },
+          ansatte: Array.isArray(parset.ansatte) ? parset.ansatte.slice() : [],
+          valg: {
+            ...standard.valg,
+            ...(parset.valg || {}),
+            kampanjeId: (parset.valg && parset.valg.kampanjeId) ? parset.valg.kampanjeId : "ingen"
+          },
+          forrigeOppsett: parset.forrigeOppsett || null,
+          lab: {
+            aktivtProsjekt: (parset.lab && parset.lab.aktivtProsjekt) ? { ...parset.lab.aktivtProsjekt } : null,
+            fullforteProsjekter: (parset.lab && Array.isArray(parset.lab.fullforteProsjekter))
+              ? parset.lab.fullforteProsjekter.slice()
+              : []
+          },
+          rival: { ...standard.rival, ...(parset.rival || {}) },
+          prestasjoner: Array.isArray(parset.prestasjoner) ? parset.prestasjoner.slice() : [],
+          investorbrev: parsetInv
+            ? {
+                streak: Number(parsetInv.streak) || 0,
+                sistUthentetTid: Number(parsetInv.sistUthentetTid) || standardInvTid
+              }
+            : {
+                streak: 0,
+                sistUthentetTid: standardInvTid
+              },
+          overraskelse: { ...standard.overraskelse, ...(parset.overraskelse || {}) },
+          notatbok: { ...(parset.notatbok || {}) },
+          kalender: parsetKal
+            ? {
+                aar: Math.max(1, Number(parsetKal.aar) || 1),
+                maaned: SPILL_KONFIG.formler.begrens(Number(parsetKal.maaned) || 1, 1, SPILL_KONFIG.kalender.manederPerAar),
+                rundeSykluser: Math.max(0, Number(parsetKal.rundeSykluser) || 0),
+                totalSykluser: Math.max(0, Number(parsetKal.totalSykluser) || 0)
+              }
+            : {
+                aar: Math.floor(rundeSykl / SPILL_KONFIG.kalender.manederPerAar) + 1,
+                maaned: (rundeSykl % SPILL_KONFIG.kalender.manederPerAar) + 1,
+                rundeSykluser: rundeSykl,
+                totalSykluser: Number(parsetStat.antallLanseringer) || 0
+              },
+          utviklerlogg: { ...standard.utviklerlogg, ...(parset.utviklerlogg || {}) },
+          statistikk: {
+            ...standard.statistikk,
+            ...parsetStat,
+            sisteBrukere: Number(parsetStat.sisteBrukere) || sisteResBrukere,
+            totaltBrukere: Number(parsetStat.totaltBrukere) || sisteResBrukere,
+            sisteLanseringer: Array.isArray(parsetStat.sisteLanseringer) ? parsetStat.sisteLanseringer.slice() : [],
+            kjopteOppgraderingerUnike: Array.isArray(parsetStat.kjopteOppgraderingerUnike)
+              ? parsetStat.kjopteOppgraderingerUnike.slice()
+              : []
+          }
+        };
+      } catch (_err) {
+        return lagStandardTilstand();
+      }
+    }
+
+    function synkAvlededeVerdier() {
+      const modSet = new Set(["chatbot"]);
+      const segSet = new Set(["privatpersoner"]);
+      const unikeOppgSet = new Set(spill.statistikk.kjopteOppgraderingerUnike || []);
+
+      SPILL_KONFIG.oppgraderinger.forEach((oppg) => {
+        const nivaa = hentOppgraderingsNivaa(oppg.id);
+        if (nivaa > 0) {
+          unikeOppgSet.add(oppg.id);
+          if (oppg.laaserOppModell) {
+            modSet.add(oppg.laaserOppModell);
+          }
+          if (oppg.laaserOppSegment) {
+            segSet.add(oppg.laaserOppSegment);
+          }
+        }
+      });
+
+      spill.statistikk.kjopteOppgraderingerUnike = Array.from(unikeOppgSet);
+      spill.opplaasteModeller = Array.from(modSet);
+      spill.opplaasteSegmenter = Array.from(segSet);
+      spill.regnekraft = hentTotalRegnekraft();
+
+      if (!spill.aktivKontrakt && !spill.tilbudtKontrakt && !spill.kontraktIgnorert) {
+        spill.tilbudtKontrakt = genererKontrakt();
+      }
+    }
+
+    function lagreTilstand() {
+      if (!spill) {
+        return;
+      }
+      spill.sistLagretTidspunkt = Date.now();
+      try {
+        localStorage.setItem(SPILL_KONFIG.lagringNokkel, JSON.stringify(spill));
+      } catch (_err) {
+        // Ignorer lagringsfeil i begrenset nettlesermodus
+      }
+    }
+
+    // =========================================================================
+    // HJELPEFUNKSJONER FOR FORMAT, LAB, MARKEDSFØRING, RIVAL & PRESTASJONER
+    // =========================================================================
+    function formatKr(tall) {
+      const avrundet = Math.round(tall);
+      return avrundet.toLocaleString("nb-NO") + " kr";
+    }
+
+    function formatKrKompakt(tall) {
+      const avrundet = Math.round(tall);
+      const abs = Math.abs(avrundet);
+      const fortegn = avrundet < 0 ? "−" : "";
+      if (abs >= 1000000) {
+        return fortegn + (abs / 1000000).toFixed(2).replace(".", ",") + " M kr";
+      }
+      return avrundet.toLocaleString("nb-NO") + " kr";
+    }
+
+    function formatTallKompakt(tall) {
+      const avrundet = Math.round(tall);
+      const abs = Math.abs(avrundet);
+      const fortegn = avrundet < 0 ? "−" : "";
+      if (abs >= 1000000) {
+        return fortegn + (abs / 1000000).toFixed(2).replace(".", ",") + " M";
+      }
+      if (abs >= 10000) {
+        return fortegn + (abs / 1000).toFixed(1).replace(".", ",") + "k";
+      }
+      return avrundet.toLocaleString("nb-NO");
+    }
+
+    function hentMaanedNavn(maaned) {
+      const idx = SPILL_KONFIG.formler.begrens(maaned, 1, SPILL_KONFIG.kalender.manederPerAar) - 1;
+      return SPILL_KONFIG.kalender.maaneder[idx];
+    }
+
+    function hentKalenderTekst(aar, maaned) {
+      return "År " + aar + " · " + hentMaanedNavn(maaned) + " · Mnd " + maaned;
+    }
+
+    function beregnNesteKalender(aar, maaned, steg) {
+      const mndTotalt = (aar - 1) * SPILL_KONFIG.kalender.manederPerAar + (maaned - 1) + (steg || 1);
+      return {
+        aar: Math.floor(mndTotalt / SPILL_KONFIG.kalender.manederPerAar) + 1,
+        maaned: (mndTotalt % SPILL_KONFIG.kalender.manederPerAar) + 1
+      };
+    }
+
+    function utforKalenderSteg() {
+      const gammelAar = spill.kalender.aar;
+      const gammelMaaned = spill.kalender.maaned;
+      const gammelMaanedNavn = hentMaanedNavn(gammelMaaned);
+      const neste = beregnNesteKalender(gammelAar, gammelMaaned, 1);
+
+      spill.kalender.aar = neste.aar;
+      spill.kalender.maaned = neste.maaned;
+      spill.kalender.rundeSykluser += 1;
+      spill.kalender.totalSykluser += 1;
+
+      return {
+        syklusAar: gammelAar,
+        syklusMaaned: gammelMaaned,
+        syklusMaanedNavn: gammelMaanedNavn,
+        nyttAar: neste.aar > gammelAar,
+        nesteAar: neste.aar,
+        nesteMaaned: neste.maaned,
+        nesteMaanedNavn: hentMaanedNavn(neste.maaned)
+      };
+    }
+
+    function beregnBorsFremskritt() {
+      const inntekt = spill.overraskelse.rundeTotalInntekt;
+      const kravInntekt = SPILL_KONFIG.prestige.kravTotalInntekt;
+      const kravRykte = SPILL_KONFIG.prestige.kravRykte;
+      const inntektPct = Math.min(100, Math.round((inntekt / kravInntekt) * 100));
+      const ryktePct = Math.min(100, Math.round((spill.rykte / kravRykte) * 100));
+      return {
+        inntekt: inntekt,
+        kravInntekt: kravInntekt,
+        inntektPct: inntektPct,
+        rykte: spill.rykte,
+        kravRykte: kravRykte,
+        ryktePct: ryktePct,
+        bestePct: Math.max(inntektPct, ryktePct)
+      };
+    }
+
+    function formatVarighet(sekunder) {
+      const s = Math.max(0, Math.floor(sekunder));
+      const timer = Math.floor(s / 3600);
+      const minutter = Math.floor((s % 3600) / 60);
+      const restSek = s % 60;
+      if (timer > 0) {
+        return timer + " t " + minutter + " min";
+      }
+      if (minutter > 0) {
+        return minutter + " min " + restSek + " s";
+      }
+      return restSek + " s";
+    }
+
+    function formatTidspunkt(ms) {
+      if (!ms) {
+        return "Aldri";
+      }
+      try {
+        return new Date(ms).toLocaleString("nb-NO", {
+          day: "2-digit",
+          month: "2-digit",
+          year: "numeric",
+          hour: "2-digit",
+          minute: "2-digit"
+        });
+      } catch (_err) {
+        return String(ms);
+      }
+    }
+
+    function hentOppgraderingsDef(id) {
+      return SPILL_KONFIG.oppgraderinger.find((o) => o.id === id) || null;
+    }
+
+    function hentOppgraderingsNivaa(id) {
+      return Number(spill.oppgraderinger[id]) || 0;
+    }
+
+    function hentTotaleOppgraderingsNivaaer() {
+      let sum = 0;
+      for (const key in spill.oppgraderinger) {
+        sum += Number(spill.oppgraderinger[key]) || 0;
+      }
+      return sum;
+    }
+
+    function hentLabDef(id) {
+      return SPILL_KONFIG.lab.prosjekter.find((p) => p.id === id) || null;
+    }
+
+    function harLabProsjekt(id) {
+      return spill.lab.fullforteProsjekter.includes(id);
+    }
+
+    function hentLabRegnekraftBonus() {
+      let sum = 0;
+      SPILL_KONFIG.lab.prosjekter.forEach((p) => {
+        if (harLabProsjekt(p.id)) {
+          sum += p.regnekraftBonus;
+        }
+      });
+      return sum;
+    }
+
+    function hentLabKvalitetBonus() {
+      let sum = 0;
+      SPILL_KONFIG.lab.prosjekter.forEach((p) => {
+        if (harLabProsjekt(p.id)) {
+          sum += p.kvalitetBonus;
+        }
+      });
+      return sum;
+    }
+
+    function hentLabBrukerFaktor() {
+      let bonus = 0;
+      SPILL_KONFIG.lab.prosjekter.forEach((p) => {
+        if (harLabProsjekt(p.id)) {
+          bonus += p.brukerBonus;
+        }
+      });
+      return 1 + bonus;
+    }
+
+    function hentLabSuksessBonus() {
+      let sum = 0;
+      SPILL_KONFIG.lab.prosjekter.forEach((p) => {
+        if (harLabProsjekt(p.id)) {
+          sum += p.suksessBonus;
+        }
+      });
+      return sum;
+    }
+
+    function hentGjennombruddMultiplikator() {
+      return harLabProsjekt("gjennombrudd_algoritme") ? 1.75 : 1.5;
+    }
+
+    function hentKampanjeDef(id) {
+      return SPILL_KONFIG.markedsforing.find((k) => k.id === id) || SPILL_KONFIG.markedsforing[0];
+    }
+
+    function hentRegnekraftFraOppgraderinger() {
+      let sum = 0;
+      SPILL_KONFIG.oppgraderinger.forEach((oppg) => {
+        sum += hentOppgraderingsNivaa(oppg.id) * oppg.regnekraftPerNivaa;
+      });
+      return sum;
+    }
+
+    function hentRegnekraftFraAnsatte() {
+      let sum = 0;
+      SPILL_KONFIG.ansatte.forEach((rolle) => {
+        if (spill.ansatte.includes(rolle.id)) {
+          sum += rolle.regnekraftBonus;
+        }
+      });
+      return sum;
+    }
+
+    function hentTotalRegnekraft() {
+      const sprintTrekk = spill.overraskelse.sprintSykluserRegnekraft > 0 ? 20 : 0;
+      return SPILL_KONFIG.formler.beregnTotalRegnekraft(
+        hentRegnekraftFraOppgraderinger(),
+        hentRegnekraftFraAnsatte(),
+        hentLabRegnekraftBonus(),
+        sprintTrekk
+      );
+    }
+
+    function hentLonnPerSyklus() {
+      let sum = 0;
+      SPILL_KONFIG.ansatte.forEach((rolle) => {
+        if (spill.ansatte.includes(rolle.id)) {
+          sum += rolle.lonn;
+        }
+      });
+      return sum;
+    }
+
+    function hentOppgraderingRykteBonus() {
+      let sum = 0;
+      SPILL_KONFIG.oppgraderinger.forEach((oppg) => {
+        sum += hentOppgraderingsNivaa(oppg.id) * oppg.ryktePerSyklus;
+      });
+      return sum;
+    }
+
+    function hentBonusKvalitetFraTeam(modellId) {
+      let sum = 0;
+      SPILL_KONFIG.oppgraderinger.forEach((oppg) => {
+        sum += hentOppgraderingsNivaa(oppg.id) * oppg.kvalitetPerNivaa;
+      });
+
+      const modell = SPILL_KONFIG.modeller[modellId];
+      const dataIdeal = modell ? modell.ideal[0] : 0;
+
+      SPILL_KONFIG.ansatte.forEach((rolle) => {
+        if (spill.ansatte.includes(rolle.id)) {
+          if (dataIdeal >= rolle.dataIdealTerskel) {
+            sum += rolle.kvalitetDataIdeal3Bonus;
+          } else {
+            sum += rolle.kvalitetBonus;
+          }
+        }
+      });
+
+      sum += hentLabKvalitetBonus();
+      sum += spill.overraskelse.permanentRundeKvalitetBonus || 0;
+      return sum;
+    }
+
+    function hentUxBonus() {
+      let sum = 0;
+      SPILL_KONFIG.ansatte.forEach((rolle) => {
+        if (spill.ansatte.includes(rolle.id)) {
+          sum += rolle.uxBonus;
+        }
+      });
+      return sum;
+    }
+
+    function hentHendelseStraffFaktor() {
+      let faktor = 1;
+      SPILL_KONFIG.ansatte.forEach((rolle) => {
+        if (spill.ansatte.includes(rolle.id) && rolle.straffReduksjon > 0) {
+          faktor *= (1 - rolle.straffReduksjon);
+        }
+      });
+      return faktor;
+    }
+
+    function visToast(tekst) {
+      const el = document.getElementById("achievement-toast");
+      if (!el) {
+        return;
+      }
+      el.innerHTML = '<span>' + tekst + '</span><span style="font-size:11px;opacity:0.8;">OK</span>';
+      el.classList.remove("hidden");
+      if (toastTimer) {
+        clearTimeout(toastTimer);
+      }
+      toastTimer = setTimeout(() => {
+        el.classList.add("hidden");
+        toastTimer = null;
+      }, SPILL_KONFIG.toastVarighetMs);
+    }
+
+    function sjekkPrestasjoner(visMelding) {
+      const har = new Set(spill.prestasjoner);
+      const nye = [];
+
+      function laasOpp(id) {
+        if (!har.has(id)) {
+          har.add(id);
+          const def = SPILL_KONFIG.prestasjoner.liste.find((p) => p.id === id);
+          if (def) {
+            nye.push(def);
+          }
+        }
+      }
+
+      if (spill.statistikk.antallLanseringer >= 1) laasOpp("forste_lansering");
+      if (spill.statistikk.antallLanseringer >= 10) laasOpp("ti_lanseringer");
+      if (spill.statistikk.antallLanseringer >= 50) laasOpp("femti_lanseringer");
+      if (spill.statistikk.hoyesteKvalitet >= 80) laasOpp("kvalitet_80");
+      if (spill.statistikk.hoyesteKvalitet >= 95) laasOpp("kvalitet_95");
+      if (spill.statistikk.antallGjennombrudd >= 5) laasOpp("fem_gjennombrudd");
+      if (spill.hype >= SPILL_KONFIG.hype.maks) laasOpp("hype_5");
+      if ((spill.statistikk.kjopteOppgraderingerUnike || []).length >= SPILL_KONFIG.oppgraderinger.length) {
+        laasOpp("alle_oppgraderinger");
+      }
+      if (spill.ansatte.length >= SPILL_KONFIG.ansatte.length) laasOpp("alle_ansatte");
+      if (spill.statistikk.antallKontrakterFullfort >= 1) laasOpp("en_kontrakt");
+      if (spill.antallBorsnoteringer >= 1) laasOpp("forste_borsnotering");
+      if (spill.rival.sisteMarkedsandel !== null && spill.rival.sisteMarkedsandel > 0.70) {
+        laasOpp("markedsandel_70");
+      }
+
+      if (nye.length > 0) {
+        spill.prestasjoner = Array.from(har);
+        if (visMelding !== false) {
+          const tittel = nye.length === 1
+            ? "Prestasjon låst opp: " + nye[0].navn + " (+1 % inntekt)"
+            : nye.length + " prestasjoner låst opp! (+" + nye.length + " % inntekt)";
+          visToast(tittel);
+        }
+      }
+    }
+
+    function genererKontrakt() {
+      const modeller = spill.opplaasteModeller;
+      const segmenter = spill.opplaasteSegmenter;
+      const modellId = modeller[Math.floor(Math.random() * modeller.length)];
+      const segmentId = segmenter[Math.floor(Math.random() * segmenter.length)];
+      const qKrav = SPILL_KONFIG.formler.beregnKontraktKravQ(spill.rykte);
+      const bonus = SPILL_KONFIG.formler.beregnKontraktBonus(modellId, segmentId, qKrav);
+      return {
+        modellId: modellId,
+        segmentId: segmentId,
+        qKrav: qKrav,
+        bonus: bonus,
+        bot: Math.round(bonus * SPILL_KONFIG.kontrakt.botFaktor)
+      };
+    }
+
+    function godtaKontrakt() {
+      if (!spill.tilbudtKontrakt || spill.aktivKontrakt) {
+        return;
+      }
+      spill.aktivKontrakt = spill.tilbudtKontrakt;
+      spill.tilbudtKontrakt = null;
+      lagreTilstand();
+      renderInnhold();
+    }
+
+    function ignorerKontrakt() {
+      if (!spill.tilbudtKontrakt) {
+        return;
+      }
+      spill.tilbudtKontrakt = null;
+      spill.kontraktIgnorert = true;
+      lagreTilstand();
+      renderInnhold();
+    }
+
+    function sjekkOppgraderingsKrav(oppg) {
+      const nivaa = hentOppgraderingsNivaa(oppg.id);
+      if (nivaa >= oppg.maksNivaa) {
+        return { kanKjopes: false, maksNaadd: true, manglerTekst: "Maks nivå nådd" };
+      }
+
+      const mangler = [];
+      if (oppg.kreverOppgradering) {
+        const krevd = hentOppgraderingsDef(oppg.kreverOppgradering.id);
+        const harNivaa = hentOppgraderingsNivaa(oppg.kreverOppgradering.id);
+        if (harNivaa < oppg.kreverOppgradering.nivaa) {
+          const nivaaTekst = oppg.kreverOppgradering.nivaa > 1 ? " nivå " + oppg.kreverOppgradering.nivaa : "";
+          mangler.push("Krever " + (krevd ? krevd.navn : oppg.kreverOppgradering.id) + nivaaTekst);
+        }
+      }
+      if (oppg.kreverRykte > 0 && spill.rykte < oppg.kreverRykte) {
+        mangler.push("Rykte " + oppg.kreverRykte + " (har " + spill.rykte + ")");
+      }
+      if (oppg.kreverRegnekraft > 0 && spill.regnekraft < oppg.kreverRegnekraft) {
+        mangler.push("Regnekraft " + oppg.kreverRegnekraft + " (har " + spill.regnekraft + ")");
+      }
+
+      const nesteNivaa = nivaa + 1;
+      const pris = SPILL_KONFIG.formler.beregnOppgraderingspris(oppg.grunnpris, nesteNivaa);
+
+      if (mangler.length > 0) {
+        return {
+          kanKjopes: false,
+          maksNaadd: false,
+          pris: pris,
+          nesteNivaa: nesteNivaa,
+          manglerTekst: "Mangler: " + mangler.join(", ")
+        };
+      }
+
+      if (spill.penger < pris) {
+        return {
+          kanKjopes: false,
+          maksNaadd: false,
+          pris: pris,
+          nesteNivaa: nesteNivaa,
+          manglerTekst: "Mangler " + formatKr(pris - spill.penger)
+        };
+      }
+
+      return {
+        kanKjopes: true,
+        maksNaadd: false,
+        pris: pris,
+        nesteNivaa: nesteNivaa,
+        manglerTekst: ""
+      };
+    }
+
+    function kjopOppgradering(oppgId) {
+      const oppg = hentOppgraderingsDef(oppgId);
+      if (!oppg) {
+        return;
+      }
+      const status = sjekkOppgraderingsKrav(oppg);
+      if (!status.kanKjopes) {
+        return;
+      }
+
+      spill.penger -= status.pris;
+      spill.oppgraderinger[oppg.id] = status.nesteNivaa;
+      synkAvlededeVerdier();
+      sjekkPrestasjoner(true);
+      lagreTilstand();
+      oppdaterAlt();
+    }
+
+    function ansettEllerSiOpp(rolleId) {
+      if (spill.aktivTrening || spill.sisteResultat) {
+        return;
+      }
+      const rolle = SPILL_KONFIG.ansatte.find((a) => a.id === rolleId);
+      if (!rolle) {
+        return;
+      }
+
+      const erAnsatt = spill.ansatte.includes(rolleId);
+      if (erAnsatt) {
+        spill.ansatte = spill.ansatte.filter((id) => id !== rolleId);
+      } else {
+        if (spill.penger < rolle.lonn) {
+          return;
+        }
+        spill.ansatte.push(rolleId);
+      }
+
+      synkAvlededeVerdier();
+      sjekkPrestasjoner(true);
+      lagreTilstand();
+      oppdaterAlt();
+    }
+
+    function sjekkLabProsjektKrav(prosj) {
+      if (harLabProsjekt(prosj.id)) {
+        return { kanStartes: false, fullfort: true, aktiv: false, manglerTekst: "Fullført i denne runden" };
+      }
+      if (spill.lab.aktivtProsjekt && spill.lab.aktivtProsjekt.id === prosj.id) {
+        return {
+          kanStartes: false,
+          fullfort: false,
+          aktiv: true,
+          manglerTekst: "Pågår (" + spill.lab.aktivtProsjekt.sykluserIgjen + " sykluser igjen)"
+        };
+      }
+      if (spill.lab.aktivtProsjekt) {
+        return {
+          kanStartes: false,
+          fullfort: false,
+          aktiv: false,
+          manglerTekst: "Et annet forskningsprosjekt pågår"
+        };
+      }
+
+      const mangler = [];
+      if (prosj.kreverProsjekt) {
+        const krevd = hentLabDef(prosj.kreverProsjekt);
+        if (!harLabProsjekt(prosj.kreverProsjekt)) {
+          mangler.push("Krever " + (krevd ? krevd.navn : prosj.kreverProsjekt));
+        }
+      }
+      if (prosj.kreverRykte > 0 && spill.rykte < prosj.kreverRykte) {
+        mangler.push("Rykte " + prosj.kreverRykte + " (har " + spill.rykte + ")");
+      }
+
+      if (mangler.length > 0) {
+        return {
+          kanStartes: false,
+          fullfort: false,
+          aktiv: false,
+          manglerTekst: "Mangler: " + mangler.join(", ")
+        };
+      }
+
+      if (spill.penger < prosj.kostnad) {
+        return {
+          kanStartes: false,
+          fullfort: false,
+          aktiv: false,
+          manglerTekst: "Mangler " + formatKr(prosj.kostnad - spill.penger)
+        };
+      }
+
+      return {
+        kanStartes: true,
+        fullfort: false,
+        aktiv: false,
+        manglerTekst: ""
+      };
+    }
+
+    function startLabProsjekt(prosjId) {
+      const prosj = hentLabDef(prosjId);
+      if (!prosj) {
+        return;
+      }
+      const status = sjekkLabProsjektKrav(prosj);
+      if (!status.kanStartes) {
+        return;
+      }
+
+      spill.penger -= prosj.kostnad;
+      spill.lab.aktivtProsjekt = {
+        id: prosj.id,
+        sykluserIgjen: prosj.sykluser
+      };
+      lagreTilstand();
+      oppdaterAlt();
+    }
+
+    function kanGjentaSiste() {
+      const f = spill.forrigeOppsett;
+      if (!f) {
+        return { mulig: false, grunn: "Ingen tidligere lansering" };
+      }
+      if (!spill.opplaasteModeller.includes(f.modellId) || !spill.opplaasteSegmenter.includes(f.segmentId)) {
+        return { mulig: false, grunn: "Oppsettet er ikke låst opp" };
+      }
+      const kampanje = hentKampanjeDef(f.kampanjeId || "ingen");
+      if (spill.penger < kampanje.kostnad) {
+        return { mulig: false, grunn: "Mangler " + formatKr(kampanje.kostnad - spill.penger) + " til kampanje" };
+      }
+      return { mulig: true, grunn: "" };
+    }
+
+    function gjentaSisteOppsett() {
+      const status = kanGjentaSiste();
+      if (!status.mulig) {
+        return;
+      }
+      const f = spill.forrigeOppsett;
+      spill.valg.modellId = f.modellId;
+      spill.valg.segmentId = f.segmentId;
+      spill.valg.poeng = f.poeng.slice();
+      spill.valg.kampanjeId = f.kampanjeId || "ingen";
+      lagreTilstand();
+      renderInnhold();
+    }
+
+    function brukNotatbokPoeng() {
+      const kombiNokkel = spill.valg.modellId + "_" + spill.valg.segmentId;
+      const notat = spill.notatbok[kombiNokkel];
+      if (!notat || !Array.isArray(notat.poeng) || notat.poeng.length !== 4) {
+        return;
+      }
+      spill.valg.poeng = notat.poeng.slice();
+      lagreTilstand();
+      renderInnhold();
+    }
+
+    function lagAnmeldelser(Q, modellNavn, segmentNavn, markedsandel) {
+      const lister = [];
+      if (Q >= 80) {
+        lister.push({ nettsted: "Tek.no", tekst: "«" + modellNavn + " setter ny standard for " + segmentNavn.toLowerCase() + ".»" });
+        lister.push({ nettsted: "AI-Nytt", tekst: "«Brukerne strømmer til etter strålende mottakelse.»" });
+      } else if (Q >= 60) {
+        lister.push({ nettsted: "Tek.no", tekst: "«Solid leveranse av " + modellNavn + " som treffer målgruppen godt.»" });
+        lister.push({ nettsted: "AI-Nytt", tekst: "«God verdi for pengene, med rom for finpuss.»" });
+      } else if (Q >= 40) {
+        lister.push({ nettsted: "Tek.no", tekst: "«Grei førsteutgave, men konkurransen i markedet er tøff.»" });
+        lister.push({ nettsted: "AI-Nytt", tekst: "«Blandet respons – brukerne savner bedre balanse.»" });
+      } else {
+        lister.push({ nettsted: "Tek.no", tekst: "«Uferdig lansering som trenger mer arbeid før bruk.»" });
+        lister.push({ nettsted: "AI-Nytt", tekst: "«Skuffende resultat for " + segmentNavn.toLowerCase() + ".»" });
+      }
+
+      // Rival-overskrift basert på markedsandel (3 tekster per nivå, tilfeldig valgt)
+      const nivaa = markedsandel >= SPILL_KONFIG.rival.markedslederTerskel
+        ? "markedsleder"
+        : (markedsandel < SPILL_KONFIG.rival.taperTerskel ? "taper" : "jevn");
+      const kandidater = SPILL_KONFIG.rival.overskrifter[nivaa];
+      const valgtRivalOverskrift = kandidater[Math.floor(Math.random() * kandidater.length)];
+      lister.push(valgtRivalOverskrift);
+
+      return lister;
+    }
+
+    // =========================================================================
+    // OVERRASKELSEN, INVESTORBREV & PRESTIGE / BØRSNOTERING
+    // =========================================================================
+    function sjekkOgUtlosOverraskelse() {
+      const ov = spill.overraskelse;
+      if (ov.utlostDenneRunden || ov.venterPaaValg) {
+        return;
+      }
+      const tidRundeSek = Math.floor((Date.now() - ov.rundeStartTid) / 1000);
+      const klarTid = tidRundeSek >= SPILL_KONFIG.overraskelse.utlosEtterSekunder;
+      const klarLansering = ov.rundeLanseringer >= SPILL_KONFIG.overraskelse.utlosEtterLanseringer;
+      if (klarTid || klarLansering) {
+        ov.venterPaaValg = spill.antallBorsnoteringer === 0 ? "A" : "B";
+        lagreTilstand();
+        visOverraskelseModal();
+      }
+    }
+
+    function visOverraskelseModal() {
+      const modal = document.getElementById("surprise-modal");
+      const type = spill.overraskelse.venterPaaValg;
+      if (!type) {
+        modal.classList.add("hidden");
+        return;
+      }
+
+      const data = type === "A"
+        ? SPILL_KONFIG.overraskelse.alternativA
+        : SPILL_KONFIG.overraskelse.alternativB;
+
+      document.getElementById("surprise-title").textContent = data.tittel;
+      document.getElementById("surprise-desc").textContent = data.beskrivelse;
+
+      const actionsEl = document.getElementById("surprise-actions");
+      actionsEl.innerHTML = data.valg.map((v) => {
+        const manglerPenger = spill.penger < v.kostnad;
+        return '<button type="button" class="surprise-choice-btn" data-surprise-choice="' + v.id + '" ' +
+          (manglerPenger ? "disabled" : "") + '>' +
+          '<span class="surprise-choice-title">' + v.tittel + (manglerPenger ? " (Mangler " + formatKr(v.kostnad - spill.penger) + ")" : "") + '</span>' +
+          '<span class="surprise-choice-desc">' + v.beskrivelse + '</span>' +
+        '</button>';
+      }).join("");
+
+      modal.classList.remove("hidden");
+    }
+
+    function haandterOverraskelseValg(valgId) {
+      const ov = spill.overraskelse;
+      let utfallTekst = "";
+
+      if (valgId === "a_saksok") {
+        if (spill.penger < 150000) return;
+        spill.penger -= 150000;
+        if (Math.random() < 0.60) {
+          spill.penger += 400000;
+          spill.rykte += 50;
+          utfallTekst = "Dere vant søksmålet! +400 000 kr i erstatning og +50 Rykte.";
+        } else {
+          utfallTekst = "Søksmålet førte ikke frem. 150 000 kr gikk til advokatkostnader.";
+        }
+      } else if (valgId === "a_sprint") {
+        if (spill.penger < 60000) return;
+        spill.penger -= 60000;
+        ov.sprintSykluserRegnekraft = 2;
+        ov.nesteKvalitetBonus += 10;
+        utfallTekst = "Sprint igangsatt: −20 Regnekraft i 2 sykluser og +10 kvalitetspoeng på neste modell.";
+      } else if (valgId === "a_nisje") {
+        spill.rykte = Math.max(0, spill.rykte - 15);
+        ov.nesteBrukerMultiplikator = 0.75;
+        ov.skoleBedriftInntektFaktor = 1.15;
+        utfallTekst = "Nisjeskifte gjennomført: +15 % inntekt i Skoler/Bedrifter resten av runden.";
+      } else if (valgId === "b_omfavn") {
+        ov.apenKildekodeSykluser = 3;
+        spill.rykte += 60;
+        ov.permanentRundeKvalitetBonus += 8;
+        utfallTekst = "Åpen kildekode omfavnet: +60 Rykte og +8 kvalitetspoeng resten av runden (−30 % inntekt i 3 sykluser).";
+      } else if (valgId === "b_steng") {
+        if (spill.penger < 120000) return;
+        spill.penger -= 120000;
+        spill.rykte = Math.max(0, spill.rykte - 10);
+        utfallTekst = "API-et ble sikret og advokater sendt ut (−120 000 kr, −10 Rykte).";
+      } else if (valgId === "b_bedrift") {
+        if (spill.penger < 200000) return;
+        spill.penger -= 200000;
+        ov.bedriftHelseInntektFaktor = 1.30;
+        spill.rykte += 25;
+        utfallTekst = "Bedriftsversjon lansert: +30 % inntekt i Bedrifter/Helsevesen resten av runden og +25 Rykte.";
+      } else {
+        return;
+      }
+
+      ov.utlostDenneRunden = true;
+      ov.venterPaaValg = null;
+      synkAvlededeVerdier();
+      lagreTilstand();
+      document.getElementById("surprise-modal").classList.add("hidden");
+
+      const offModal = document.getElementById("offline-modal");
+      document.getElementById("offline-title").textContent = "Resultat av beslutning";
+      document.getElementById("offline-desc").textContent = utfallTekst;
+      offModal.classList.remove("hidden");
+
+      oppdaterAlt();
+    }
+
+    function beregnInvestorbrevStatus() {
+      const naa = Date.now();
+      const inv = SPILL_KONFIG.investorbrev;
+      const timerSiden = (naa - (spill.investorbrev.sistUthentetTid || naa)) / 3600000;
+      if (timerSiden < inv.minTimer) {
+        return { klar: false, nyStreak: spill.investorbrev.streak, belonning: 0 };
+      }
+
+      let nyStreak = 1;
+      if (timerSiden <= inv.resetTimer) {
+        nyStreak = Math.min(inv.maksStreak, (spill.investorbrev.streak || 0) + 1);
+      }
+      const belonning = SPILL_KONFIG.formler.beregnInvestorbrevBelonning(spill.prestigepoeng, nyStreak);
+      return { klar: true, nyStreak: nyStreak, belonning: belonning };
+    }
+
+    function sjekkOgVisInvestorbrev() {
+      if (spill.overraskelse.venterPaaValg) {
+        return;
+      }
+      const status = beregnInvestorbrevStatus();
+      if (!status.klar) {
+        return;
+      }
+
+      const modal = document.getElementById("investor-modal");
+      document.getElementById("investor-desc").textContent =
+        "Dine tidlige investorer sender en daglig oppdatering og tilfører " + formatKr(status.belonning) + " til selskapet.";
+
+      let dotsHtml = "";
+      for (let i = 1; i <= SPILL_KONFIG.investorbrev.maksStreak; i++) {
+        dotsHtml += '<span class="streak-dot' + (i <= status.nyStreak ? " active" : "") + '"></span>';
+      }
+      document.getElementById("investor-dots").innerHTML = dotsHtml;
+
+      const bonusPct = Math.round((status.nyStreak - 1) * SPILL_KONFIG.investorbrev.streakOkningPerDag * 100);
+      document.getElementById("investor-streak-text").textContent =
+        "Streak: " + status.nyStreak + " / " + SPILL_KONFIG.investorbrev.maksStreak + " dager (+" + bonusPct + " % streak-faktor)";
+
+      modal.classList.remove("hidden");
+    }
+
+    function hentInvestorbrev() {
+      const status = beregnInvestorbrevStatus();
+      if (!status.klar) {
+        document.getElementById("investor-modal").classList.add("hidden");
+        return;
+      }
+
+      spill.penger += status.belonning;
+      spill.statistikk.totalInntekt += status.belonning;
+      spill.overraskelse.rundeTotalInntekt += status.belonning;
+      spill.investorbrev.streak = status.nyStreak;
+      spill.investorbrev.sistUthentetTid = Date.now();
+
+      document.getElementById("investor-modal").classList.add("hidden");
+      lagreTilstand();
+      oppdaterAlt();
+    }
+
+    function kanBorsnotere() {
+      return spill.overraskelse.rundeTotalInntekt >= SPILL_KONFIG.prestige.kravTotalInntekt ||
+        spill.rykte >= SPILL_KONFIG.prestige.kravRykte;
+    }
+
+    function beregnOpptjentPrestige() {
+      if (!kanBorsnotere()) {
+        return 0;
+      }
+      return Math.max(1, SPILL_KONFIG.formler.beregnPrestigepoeng(spill.overraskelse.rundeTotalInntekt));
+    }
+
+    function utforBorsnotering() {
+      const opptjent = beregnOpptjentPrestige();
+      if (opptjent <= 0) {
+        return;
+      }
+
+      const nyPrestige = spill.prestigepoeng + opptjent;
+      const nyBors = spill.antallBorsnoteringer + 1;
+      const bevartNotatbok = { ...spill.notatbok };
+      const bevartPrestasjoner = spill.prestasjoner.slice();
+      const bevartInvestorbrev = { ...spill.investorbrev };
+      const bevartTotalSykluser = spill.kalender.totalSykluser || 0;
+      const bevartStatistikk = {
+        ...spill.statistikk,
+        sistePositivNetto: 0,
+        sisteBrukere: 0
+      };
+
+      spill = lagStandardTilstand();
+      spill.prestigepoeng = nyPrestige;
+      spill.antallBorsnoteringer = nyBors;
+      spill.notatbok = bevartNotatbok;
+      spill.prestasjoner = bevartPrestasjoner;
+      spill.investorbrev = bevartInvestorbrev;
+      spill.kalender.totalSykluser = bevartTotalSykluser;
+      spill.statistikk = bevartStatistikk;
+      spill.aktivFane = "kontor";
+
+      bekreftBorsnotering = false;
+      visNullstillKnapp = false;
+      bekreftNullstill = false;
+
+      synkAvlededeVerdier();
+      sjekkPrestasjoner(true);
+      lagreTilstand();
+      oppdaterAlt();
+    }
+
+    // =========================================================================
+    // TRENINGSSYKLUS, HENDELSER OG NØDFOND
+    // =========================================================================
+    function startTrening(type) {
+      if (spill.aktivTrening || spill.overraskelse.venterPaaValg) {
+        return;
+      }
+
+      if (type === "ryddOpp") {
+        if (spill.tekniskGjeld <= 0) {
+          return;
+        }
+        const naa = Date.now();
+        spill.aktivTrening = {
+          type: "ryddOpp",
+          startTid: naa,
+          sluttTid: naa + SPILL_KONFIG.tiderSekunder.ryddOpp * 1000,
+          varighetSek: SPILL_KONFIG.tiderSekunder.ryddOpp,
+          modellId: spill.valg.modellId,
+          segmentId: spill.valg.segmentId,
+          poeng: spill.valg.poeng.slice(),
+          skyndDeg: false,
+          kampanjeId: "ingen",
+          hendelser: [],
+          nesteHendelseVed: 999
+        };
+      } else {
+        const sumPoeng = spill.valg.poeng.reduce((a, b) => a + b, 0);
+        if (sumPoeng !== SPILL_KONFIG.poengSumKrav) {
+          return;
+        }
+
+        const kampanje = hentKampanjeDef(spill.valg.kampanjeId);
+        if (spill.penger < kampanje.kostnad) {
+          return;
+        }
+        if (kampanje.kostnad > 0) {
+          spill.penger -= kampanje.kostnad;
+        }
+
+        const brukSkyndDeg = spill.valg.skyndDeg && spill.tekniskGjeld < SPILL_KONFIG.tekniskGjeld.maks;
+        if (brukSkyndDeg) {
+          spill.tekniskGjeld = Math.min(
+            SPILL_KONFIG.tekniskGjeld.maks,
+            spill.tekniskGjeld + SPILL_KONFIG.tekniskGjeld.okningSkyndDeg
+          );
+          if (spill.tekniskGjeld >= SPILL_KONFIG.tekniskGjeld.maks) {
+            spill.valg.skyndDeg = false;
+          }
+        }
+
+        const varighet = brukSkyndDeg ? SPILL_KONFIG.tiderSekunder.skyndDeg : SPILL_KONFIG.tiderSekunder.standard;
+        const naa = Date.now();
+        spill.aktivTrening = {
+          type: "modell",
+          startTid: naa,
+          sluttTid: naa + varighet * 1000,
+          varighetSek: varighet,
+          modellId: spill.valg.modellId,
+          segmentId: spill.valg.segmentId,
+          poeng: spill.valg.poeng.slice(),
+          skyndDeg: brukSkyndDeg,
+          kampanjeId: kampanje.id,
+          hendelser: [],
+          nesteHendelseVed: 0.45
+        };
+
+        spill.valg.kampanjeId = "ingen";
+      }
+
+      spill.sisteResultat = null;
+      lagreTilstand();
+      oppdaterAlt();
+    }
+
+    function sjekkTreningsFremdrift() {
+      if (!spill.aktivTrening) {
+        return;
+      }
+      const tr = spill.aktivTrening;
+      const naa = Date.now();
+      const totalMs = tr.sluttTid - tr.startTid;
+      const fremdrift = totalMs > 0 ? Math.min(1, (naa - tr.startTid) / totalMs) : 1;
+
+      if (tr.type === "modell" && fremdrift >= tr.nesteHendelseVed) {
+        const kandidater = SPILL_KONFIG.treningsHendelser;
+        const valgt = kandidater[Math.floor(Math.random() * kandidater.length)];
+        let justertDelta = valgt.kvalitetDelta;
+        if (justertDelta < 0) {
+          justertDelta = Math.round(justertDelta * hentHendelseStraffFaktor());
+        }
+        tr.hendelser.push({ tekst: valgt.tekst, kvalitetDelta: justertDelta });
+        tr.nesteHendelseVed = tr.nesteHendelseVed < 0.7 ? 0.8 : 999;
+        lagreTilstand();
+        if (spill.aktivFane === "kontor") {
+          renderInnhold();
+        }
+      }
+
+      if (naa >= tr.sluttTid) {
+        fullforTrening();
+        return;
+      }
+
+      const bar = document.getElementById("progress-fill");
+      const timerEl = document.getElementById("training-remaining");
+      if (bar) {
+        bar.style.width = Math.round(fremdrift * 100) + "%";
+      }
+      if (timerEl) {
+        const igjenSek = Math.ceil((tr.sluttTid - naa) / 1000);
+        timerEl.textContent = Math.max(0, igjenSek) + " s igjen";
+      }
+    }
+
+    function anvendOkonomiMedNodfond(brutto, lonnPlanlagt, driftskostnadPlanlagt, ekstraKostnad) {
+      const garasjeModus = spill.penger <= 0 && spill.nodfondBrukt >= SPILL_KONFIG.okonomi.maksNodfond;
+      let faktiskLonn = garasjeModus ? 0 : lonnPlanlagt;
+      const faktiskDrift = garasjeModus ? 0 : driftskostnadPlanlagt;
+
+      let netto = SPILL_KONFIG.formler.beregnNetto(brutto, faktiskLonn, faktiskDrift);
+      let forelopigPenger = spill.penger + netto - ekstraKostnad;
+
+      let nodfondTekst = null;
+      if (forelopigPenger < 0 && spill.nodfondBrukt < SPILL_KONFIG.okonomi.maksNodfond) {
+        spill.nodfondBrukt += 1;
+        faktiskLonn = 0;
+        netto = SPILL_KONFIG.formler.beregnNetto(brutto, 0, faktiskDrift);
+        forelopigPenger = spill.penger + netto - ekstraKostnad;
+        const dekning = forelopigPenger < 0 ? Math.abs(forelopigPenger) + SPILL_KONFIG.okonomi.nodfondBuffer : 0;
+        forelopigPenger = Math.max(SPILL_KONFIG.okonomi.nodfondBuffer, forelopigPenger + dekning);
+        nodfondTekst = "Gründer-nødfond (" + spill.nodfondBrukt + "/" + SPILL_KONFIG.okonomi.maksNodfond + "): Lønn ble satt på pause" +
+          (dekning > 0 ? " og underskudd på " + formatKr(dekning) + " ble dekket." : ".");
+      } else if (garasjeModus) {
+        nodfondTekst = "Garasjemodus: Lønn og drift er midlertidig satt på pause til kontoen er i pluss.";
+      }
+
+      spill.penger = Math.max(SPILL_KONFIG.okonomi.konkursGrense, forelopigPenger);
+      return {
+        lonn: faktiskLonn,
+        driftskostnad: faktiskDrift,
+        netto: netto,
+        nodfondTekst: nodfondTekst
+      };
+    }
+
+    function fullforTrening() {
+      const tr = spill.aktivTrening;
+      if (!tr) {
+        return;
+      }
+      spill.aktivTrening = null;
+
+      const effektivInferensAktiv = harLabProsjekt("effektiv_inferens");
+      const driftskostnadPlanlagt = SPILL_KONFIG.formler.beregnDriftskostnad(
+        hentTotaleOppgraderingsNivaaer(),
+        effektivInferensAktiv
+      );
+      const lonnPlanlagt = hentLonnPerSyklus();
+
+      if (tr.type === "ryddOpp") {
+        const gammelGjeld = spill.tekniskGjeld;
+        spill.tekniskGjeld = 0;
+        const okResultat = anvendOkonomiMedNodfond(0, lonnPlanlagt, driftskostnadPlanlagt, 0);
+        const kalSteg = utforKalenderSteg();
+
+        spill.sisteResultat = {
+          type: "ryddOpp",
+          tittel: "Teknisk gjeld ryddet opp",
+          fjernetGjeld: gammelGjeld,
+          driftskostnad: okResultat.driftskostnad,
+          lonn: okResultat.lonn,
+          netto: okResultat.netto,
+          nodfondTekst: okResultat.nodfondTekst,
+          kalSteg: kalSteg
+        };
+
+        lagreTilstand();
+        oppdaterAlt();
+        return;
+      }
+
+      const ov = spill.overraskelse;
+      const modell = SPILL_KONFIG.modeller[tr.modellId];
+      const segment = SPILL_KONFIG.segmenter[tr.segmentId];
+      const ideal = SPILL_KONFIG.formler.beregnIdeal(tr.modellId, tr.segmentId);
+      const treff = SPILL_KONFIG.formler.beregnTreff(tr.poeng, ideal);
+
+      const totalRegnekraft = hentTotalRegnekraft();
+      if (ov.sprintSykluserRegnekraft > 0) {
+        ov.sprintSykluserRegnekraft -= 1;
+      }
+
+      const K = SPILL_KONFIG.formler.beregnKapasitetsfaktor(totalRegnekraft, modell.regnekraftKrav);
+      const basis = SPILL_KONFIG.formler.beregnBasis(treff);
+      const hendelseBonus = tr.hendelser.reduce((sum, h) => sum + h.kvalitetDelta, 0);
+      const teamBonus = hentBonusKvalitetFraTeam(tr.modellId);
+      const sprintBonus = ov.nesteKvalitetBonus || 0;
+      ov.nesteKvalitetBonus = 0;
+
+      const bonus = teamBonus + hendelseBonus + sprintBonus;
+      const tilfeldigFaktor = 0.85 + Math.random() * 0.30;
+
+      const Q = SPILL_KONFIG.formler.beregnKvalitet(
+        basis,
+        bonus,
+        K,
+        spill.prestigepoeng,
+        tilfeldigFaktor,
+        spill.tekniskGjeld
+      );
+
+      const suksessgrad = SPILL_KONFIG.formler.beregnSuksessgrad(Q, spill.rykte, hentLabSuksessBonus());
+      const erGjennombrudd = Math.random() < suksessgrad;
+      const gjennombruddMult = hentGjennombruddMultiplikator();
+
+      let hypeEndringTekst = "Uendret";
+      if (Q >= SPILL_KONFIG.hype.okHvisQMin) {
+        if (spill.hype < SPILL_KONFIG.hype.maks) {
+          spill.hype += 1;
+          hypeEndringTekst = "+1 (nå " + spill.hype + "/5)";
+        } else {
+          hypeEndringTekst = "Maks (5/5)";
+        }
+      } else if (Q < SPILL_KONFIG.hype.nullstillHvisQUnder) {
+        spill.hype = 0;
+        hypeEndringTekst = "Nullstilt (0/5)";
+      }
+
+      const kampanje = hentKampanjeDef(tr.kampanjeId || "ingen");
+      const kampanjeBrukerFaktor = 1 + kampanje.brukerBonus;
+      const labBrukerFaktor = hentLabBrukerFaktor();
+      const rivalBrukerFaktor = spill.rival.nesteEffekt === "taper_terreng"
+        ? (1 - SPILL_KONFIG.rival.taperBrukerTrekk)
+        : 1;
+      const ekstraBrukerFaktor = (ov.nesteBrukerMultiplikator || 1) * labBrukerFaktor * kampanjeBrukerFaktor * rivalBrukerFaktor;
+      ov.nesteBrukerMultiplikator = 1;
+
+      const brukere = SPILL_KONFIG.formler.beregnBrukere(
+        segment.basisBrukere,
+        Q,
+        spill.rykte,
+        hentUxBonus(),
+        spill.hype,
+        erGjennombrudd,
+        gjennombruddMult,
+        ekstraBrukerFaktor
+      );
+
+      // Rival og markedsandel
+      const syklusNummer = ov.rundeLanseringer + 1;
+      const rivalInfo = SPILL_KONFIG.formler.beregnRivalBrukere(segment.basisBrukere, syklusNummer);
+      const markedsandel = SPILL_KONFIG.formler.beregnMarkedsandel(brukere, rivalInfo.brukere);
+
+      let rundeInntektFaktor = 1;
+      if ((tr.segmentId === "skoler" || tr.segmentId === "bedrifter") && ov.skoleBedriftInntektFaktor > 1) {
+        rundeInntektFaktor *= ov.skoleBedriftInntektFaktor;
+      }
+      if ((tr.segmentId === "bedrifter" || tr.segmentId === "helsevesen") && ov.bedriftHelseInntektFaktor > 1) {
+        rundeInntektFaktor *= ov.bedriftHelseInntektFaktor;
+      }
+      if (ov.apenKildekodeSykluser > 0) {
+        rundeInntektFaktor *= 0.70;
+        ov.apenKildekodeSykluser -= 1;
+      }
+      if (spill.rival.nesteEffekt === "markedsleder") {
+        rundeInntektFaktor *= (1 + SPILL_KONFIG.rival.markedslederInntektBonus);
+      }
+
+      const brutto = SPILL_KONFIG.formler.beregnBruttoinntekt(
+        brukere,
+        segment.betalingPerBruker,
+        modell.prisfaktor,
+        spill.prestigepoeng,
+        spill.prestasjoner.length,
+        rundeInntektFaktor
+      );
+
+      // Oppdater rivalens neste-syklus effekt etter denne lanseringen
+      spill.rival.sisteMarkedsandel = markedsandel;
+      spill.rival.sisteRivalBrukere = rivalInfo.brukere;
+      let rivalNesteTekst = "Jevn konkurranse (ingen bonus/straff neste syklus)";
+      if (markedsandel >= SPILL_KONFIG.rival.markedslederTerskel) {
+        spill.rival.nesteEffekt = "markedsleder";
+        rivalNesteTekst = "Markedsleder: +10 % bruttoinntekt neste syklus";
+      } else if (markedsandel < SPILL_KONFIG.rival.taperTerskel) {
+        spill.rival.nesteEffekt = "taper_terreng";
+        rivalNesteTekst = "Taper terreng: −10 % brukere neste syklus";
+      } else {
+        spill.rival.nesteEffekt = null;
+      }
+
+      // Sjekk eventuell aktiv kontrakt
+      let kontraktStatusTekst = null;
+      let kontraktDelta = 0;
+      if (spill.aktivKontrakt) {
+        const k = spill.aktivKontrakt;
+        const riktigKombi = k.modellId === tr.modellId && k.segmentId === tr.segmentId;
+        if (riktigKombi && Q >= k.qKrav) {
+          kontraktDelta = k.bonus;
+          spill.statistikk.antallKontrakterFullfort += 1;
+          kontraktStatusTekst = "Kontrakt oppfylt! Bonus: +" + formatKr(k.bonus);
+        } else {
+          kontraktDelta = -k.bot;
+          kontraktStatusTekst = "Kontrakt feilet (" + SPILL_KONFIG.modeller[k.modellId].navn + " · " +
+            SPILL_KONFIG.segmenter[k.segmentId].navn + ", krav Q " + k.qKrav + "). Bot: −" + formatKr(k.bot);
+        }
+        spill.aktivKontrakt = null;
+      }
+
+      spill.kontraktIgnorert = false;
+      spill.tilbudtKontrakt = genererKontrakt();
+
+      let kriseUtlost = false;
+      let kriseKostnad = 0;
+      if (spill.tekniskGjeld >= SPILL_KONFIG.tekniskGjeld.maks) {
+        kriseUtlost = true;
+        kriseKostnad = SPILL_KONFIG.tekniskGjeld.kriseKostnad;
+        spill.tekniskGjeld = SPILL_KONFIG.tekniskGjeld.gjeldEtterKrise;
+      }
+
+      const totalBruttoMedKontrakt = brutto + Math.max(0, kontraktDelta);
+      const ekstraKostnad = kriseKostnad + (kontraktDelta < 0 ? Math.abs(kontraktDelta) : 0);
+
+      const okResultat = anvendOkonomiMedNodfond(
+        totalBruttoMedKontrakt,
+        lonnPlanlagt,
+        driftskostnadPlanlagt,
+        ekstraKostnad
+      );
+
+      // Markedsføring ryktetap ved lav kvalitet
+      let kampanjeTap = 0;
+      let kampanjeAdvarselTekst = null;
+      if (kampanje.rykteTap > 0 && Q < kampanje.rykteTerskelQ) {
+        kampanjeTap = kampanje.rykteTap;
+        kampanjeAdvarselTekst = kampanje.navn + ": Skuffede kunder (Q under " + kampanje.rykteTerskelQ + ") ga −" + kampanjeTap + " Rykte.";
+      }
+
+      const rykteFraOppgraderinger = hentOppgraderingRykteBonus();
+      const rykteEndring = SPILL_KONFIG.formler.beregnRykteendring(Q, erGjennombrudd) + rykteFraOppgraderinger - kampanjeTap;
+      spill.rykte = Math.max(0, spill.rykte + rykteEndring);
+
+      // Nedtelling av aktivt Lab-prosjekt (1 per fullført lansering)
+      let labFullfortTekst = null;
+      if (spill.lab.aktivtProsjekt) {
+        spill.lab.aktivtProsjekt.sykluserIgjen -= 1;
+        if (spill.lab.aktivtProsjekt.sykluserIgjen <= 0) {
+          const ferdigId = spill.lab.aktivtProsjekt.id;
+          const ferdigDef = hentLabDef(ferdigId);
+          if (!spill.lab.fullforteProsjekter.includes(ferdigId)) {
+            spill.lab.fullforteProsjekter.push(ferdigId);
+          }
+          spill.lab.aktivtProsjekt = null;
+          if (ferdigDef) {
+            labFullfortTekst = "Forskning fullført: " + ferdigDef.navn + " (" + ferdigDef.effektTekst + ").";
+          }
+        }
+      }
+
+      spill.forrigeOppsett = {
+        modellId: tr.modellId,
+        segmentId: tr.segmentId,
+        poeng: tr.poeng.slice(),
+        kampanjeId: kampanje.id
+      };
+
+      spill.statistikk.antallLanseringer += 1;
+      spill.statistikk.sisteBrukere = brukere;
+      spill.statistikk.totaltBrukere = (spill.statistikk.totaltBrukere || 0) + brukere;
+      if (erGjennombrudd) {
+        spill.statistikk.antallGjennombrudd += 1;
+      }
+      spill.statistikk.totalInntekt += Math.max(0, totalBruttoMedKontrakt);
+      ov.rundeLanseringer += 1;
+      ov.rundeTotalInntekt += Math.max(0, totalBruttoMedKontrakt);
+
+      if (Q > spill.statistikk.hoyesteKvalitet) {
+        spill.statistikk.hoyesteKvalitet = Q;
+      }
+      if (okResultat.netto > 0) {
+        spill.statistikk.sistePositivNetto = okResultat.netto;
+      }
+
+      const kalSteg = utforKalenderSteg();
+
+      const historikkOppforing = {
+        aar: kalSteg.syklusAar,
+        maaned: kalSteg.syklusMaaned,
+        maanedNavn: kalSteg.syklusMaanedNavn,
+        modellNavn: modell.navn,
+        segmentNavn: segment.navn,
+        Q: Q,
+        brukere: brukere,
+        netto: okResultat.netto,
+        erGjennombrudd: erGjennombrudd
+      };
+      spill.statistikk.sisteLanseringer = [historikkOppforing]
+        .concat(spill.statistikk.sisteLanseringer || [])
+        .slice(0, SPILL_KONFIG.maksHistorikk);
+
+      const kombiNokkel = tr.modellId + "_" + tr.segmentId;
+      const tidligere = spill.notatbok[kombiNokkel];
+      if (!tidligere || Q > tidligere.besteQ) {
+        spill.notatbok[kombiNokkel] = {
+          modellId: tr.modellId,
+          segmentId: tr.segmentId,
+          besteQ: Q,
+          poeng: tr.poeng.slice()
+        };
+      }
+
+      spill.utviklerlogg = {
+        sisteKvalitet: Q,
+        sisteTreff: treff,
+        sisteSuksessgrad: suksessgrad,
+        sisteNetto: okResultat.netto,
+        sisteMarkedsandel: markedsandel,
+        sisteRivalBrukere: rivalInfo.brukere,
+        sisteKampanjeId: kampanje.id,
+        sisteKapasitetsfaktor: K
+      };
+
+      spill.sisteResultat = {
+        type: "modell",
+        modellNavn: modell.navn,
+        segmentNavn: segment.navn,
+        Q: Q,
+        treff: treff,
+        K: K,
+        suksessgrad: suksessgrad,
+        erGjennombrudd: erGjennombrudd,
+        gjennombruddMult: gjennombruddMult,
+        brukere: brukere,
+        rivalBrukere: rivalInfo.brukere,
+        rivalStorsatsing: rivalInfo.erStorsatsing,
+        markedsandel: markedsandel,
+        rivalNesteTekst: rivalNesteTekst,
+        kampanjeNavn: kampanje.navn,
+        kampanjeAdvarselTekst: kampanjeAdvarselTekst,
+        labFullfortTekst: labFullfortTekst,
+        brutto: brutto,
+        driftskostnad: okResultat.driftskostnad,
+        lonn: okResultat.lonn,
+        netto: okResultat.netto,
+        nodfondTekst: okResultat.nodfondTekst,
+        kontraktStatusTekst: kontraktStatusTekst,
+        kontraktOppfylt: kontraktDelta > 0,
+        rykteEndring: rykteEndring,
+        hypeEndringTekst: hypeEndringTekst,
+        kriseUtlost: kriseUtlost,
+        kriseKostnad: kriseKostnad,
+        kalSteg: kalSteg,
+        anmeldelser: lagAnmeldelser(Q, modell.navn, segment.navn, markedsandel)
+      };
+
+      synkAvlededeVerdier();
+      sjekkPrestasjoner(true);
+      lagreTilstand();
+      oppdaterAlt();
+    }
+
+    function haandterOfflineFremdrift() {
+      const naa = Date.now();
+      const sekBorte = Math.floor((naa - (spill.sistLagretTidspunkt || naa)) / 1000);
+      if (sekBorte < 10) {
+        return;
+      }
+
+      let fullfortUnderFravaer = false;
+      if (spill.aktivTrening && naa >= spill.aktivTrening.sluttTid) {
+        fullforTrening();
+        fullfortUnderFravaer = true;
+      }
+
+      const offlineInntekt = SPILL_KONFIG.formler.beregnOfflineInntekt(
+        spill.statistikk.sistePositivNetto,
+        sekBorte
+      );
+
+      if (offlineInntekt > 0 || fullfortUnderFravaer) {
+        if (offlineInntekt > 0) {
+          spill.penger += offlineInntekt;
+          spill.statistikk.totalInntekt += offlineInntekt;
+          spill.overraskelse.rundeTotalInntekt += offlineInntekt;
+        }
+        lagreTilstand();
+
+        const modal = document.getElementById("offline-modal");
+        document.getElementById("offline-title").textContent = "Velkommen tilbake";
+        const desc = document.getElementById("offline-desc");
+        const tidTekst = formatVarighet(Math.min(sekBorte, SPILL_KONFIG.maksOfflineSekunder));
+        let melding = "Du var borte i " + tidTekst + ".";
+        if (offlineInntekt > 0) {
+          melding += " Eksisterende modeller tjente inn " + formatKr(offlineInntekt) + ".";
+        }
+        if (fullfortUnderFravaer) {
+          melding += " Treningen som pågikk er nå ferdig.";
+        }
+        desc.textContent = melding;
+        modal.classList.remove("hidden");
+      }
+    }
+
+    // =========================================================================
+    // RENDERING AV GRENSESNITT
+    // =========================================================================
+    function renderTopplinje() {
+      const moneyEl = document.getElementById("res-money");
+      const usersEl = document.getElementById("res-users");
+      const repEl = document.getElementById("res-rep");
+      const computeEl = document.getElementById("res-compute");
+      const hypeIconsEl = document.getElementById("hype-icons");
+      const hypeTextEl = document.getElementById("hype-text");
+      const calEl = document.getElementById("calendar-text");
+
+      moneyEl.textContent = formatKrKompakt(spill.penger);
+      moneyEl.classList.toggle("negative", spill.penger < 0);
+      usersEl.textContent = formatTallKompakt(spill.statistikk.sisteBrukere || 0);
+      repEl.textContent = String(spill.rykte);
+      computeEl.textContent = String(spill.regnekraft);
+
+      let ikonerHtml = "";
+      for (let i = 1; i <= SPILL_KONFIG.hype.maks; i++) {
+        const aktiv = i <= spill.hype ? " active" : "";
+        ikonerHtml += '<span class="hype-icon' + aktiv + '" aria-hidden="true">' +
+          '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">' +
+          '<path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"/></svg></span>';
+      }
+      hypeIconsEl.innerHTML = ikonerHtml;
+
+      const hypeProsent = Math.round(spill.hype * SPILL_KONFIG.hype.brukerBonusPerNivaa * 100);
+      hypeTextEl.textContent = "Hype " + spill.hype + "/5 (+" + hypeProsent + " %)";
+      calEl.textContent = hentKalenderTekst(spill.kalender.aar, spill.kalender.maaned);
+    }
+
+    function renderBunnmeny() {
+      const knapper = document.querySelectorAll(".nav-btn");
+      knapper.forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.tab === spill.aktivFane);
+      });
+    }
+
+    function renderKontraktKort() {
+      if (spill.aktivKontrakt) {
+        const k = spill.aktivKontrakt;
+        const modNavn = SPILL_KONFIG.modeller[k.modellId].navn;
+        const segNavn = SPILL_KONFIG.segmenter[k.segmentId].navn;
+        return '' +
+          '<section class="card contract-card active">' +
+            '<h2 class="section-title" style="margin-bottom:4px;">Aktiv kontrakt</h2>' +
+            '<p class="section-sub" style="margin:0;color:var(--text-primary);">' +
+              'Krav: <strong>' + modNavn + ' · ' + segNavn + '</strong> med minst <strong>Q ' + k.qKrav + '</strong>.' +
+            '</p>' +
+            '<p class="item-req" style="margin-top:6px;">Bonus: ' + formatKr(k.bonus) + ' · Bot ved feil: ' + formatKr(k.bot) + '</p>' +
+          '</section>';
+      }
+
+      if (spill.tilbudtKontrakt) {
+        const k = spill.tilbudtKontrakt;
+        const modNavn = SPILL_KONFIG.modeller[k.modellId].navn;
+        const segNavn = SPILL_KONFIG.segmenter[k.segmentId].navn;
+        return '' +
+          '<section class="card contract-card">' +
+            '<h2 class="section-title" style="margin-bottom:4px;">Kontraktstilbud</h2>' +
+            '<p class="section-sub" style="margin:0;color:var(--text-primary);">' +
+              'Tren <strong>' + modNavn + '</strong> for <strong>' + segNavn + '</strong> med minst <strong>Q ' + k.qKrav + '</strong>.' +
+            '</p>' +
+            '<p class="item-req" style="margin-top:6px;">Bonus: ' + formatKr(k.bonus) + ' · Bot ved feil: ' + formatKr(k.bot) + '</p>' +
+            '<div class="contract-actions">' +
+              '<button type="button" id="accept-contract-btn" class="buy-btn" style="margin-top:0;">Godta</button>' +
+              '<button type="button" id="ignore-contract-btn" class="secondary-btn">Ignorer</button>' +
+            '</div>' +
+          '</section>';
+      }
+
+      return '';
+    }
+
+    function renderLabMerkeKontor() {
+      if (!spill.lab.aktivtProsjekt) {
+        return '';
+      }
+      const def = hentLabDef(spill.lab.aktivtProsjekt.id);
+      if (!def) {
+        return '';
+      }
+      const n = spill.lab.aktivtProsjekt.sykluserIgjen;
+      const syklusTekst = n === 1 ? "1 syklus igjen" : n + " sykluser igjen";
+      return '' +
+        '<div class="lab-badge-card">' +
+          '<span class="lab-badge-title">Lab: ' + def.navn + '</span>' +
+          '<span class="lab-badge-meta tabular">' + syklusTekst + '</span>' +
+        '</div>';
+    }
+
+    function renderRivalKortKontor() {
+      const andel = spill.rival.sisteMarkedsandel;
+      const harData = andel !== null;
+      const prosent = harData ? Math.round(andel * 100) : 50;
+      const rivalProsent = 100 - prosent;
+
+      let statusHtml = '<div class="rival-status-tag">Lansér en modell for å måle markedsandel mot ' + SPILL_KONFIG.rival.navn + '.</div>';
+      if (harData) {
+        if (spill.rival.nesteEffekt === "markedsleder") {
+          statusHtml = '<div class="rival-status-tag leader">Markedsleder (≥55 %): +10 % bruttoinntekt denne syklusen</div>';
+        } else if (spill.rival.nesteEffekt === "taper_terreng") {
+          statusHtml = '<div class="rival-status-tag behind">Taper terreng (&lt;40 %): −10 % brukere denne syklusen</div>';
+        } else {
+          statusHtml = '<div class="rival-status-tag">Jevn konkurranse (40–54 %): ingen bonus eller straff</div>';
+        }
+      }
+
+      return '' +
+        '<section class="card">' +
+          '<h2 class="section-title" style="margin-bottom:4px;">Marked mot ' + SPILL_KONFIG.rival.navn + '</h2>' +
+          '<div class="share-bar-wrap" aria-label="Markedsandel">' +
+            '<div class="share-bar-player" style="width:' + (harData ? prosent : 0) + '%;"></div>' +
+          '</div>' +
+          '<div class="share-legend tabular">' +
+            '<span>Deg: ' + (harData ? prosent + " %" : "—") + '</span>' +
+            '<span>Rival: ' + (harData ? rivalProsent + " %" : "—") + '</span>' +
+          '</div>' +
+          statusHtml +
+        '</section>';
+    }
+
+    function renderFremskrittKortKontor() {
+      const bors = beregnBorsFremskritt();
+      const aktiveBrukere = (spill.statistikk.sisteBrukere || 0).toLocaleString("nb-NO");
+      const totaltBrukere = (spill.statistikk.totaltBrukere || 0).toLocaleString("nb-NO");
+      const klarTekst = bors.bestePct >= 100
+        ? "Børsnotering klar! (Se Selskap)"
+        : "Fremskritt mot børsnotering";
+
+      return '' +
+        '<section class="card">' +
+          '<div class="item-header" style="margin-bottom:4px;">' +
+            '<h2 class="section-title" style="margin:0;">Status &amp; Fremskritt</h2>' +
+            '<span class="item-meta-right tabular">' + hentKalenderTekst(spill.kalender.aar, spill.kalender.maaned) + '</span>' +
+          '</div>' +
+          '<div class="kv-list" style="margin-bottom:8px;">' +
+            '<div class="kv-row"><span class="kv-key">Brukere (siste lansering)</span><span class="kv-val tabular">' + aktiveBrukere + ' (' + totaltBrukere + ' totalt)</span></div>' +
+            '<div class="kv-row"><span class="kv-key">Runde-inntekt</span><span class="kv-val tabular">' + formatKr(bors.inntekt) + '</span></div>' +
+          '</div>' +
+          '<div class="mini-progress-wrap">' +
+            '<div class="mini-progress-header">' +
+              '<span>' + klarTekst + '</span>' +
+              '<strong class="tabular">' + bors.bestePct + ' %</strong>' +
+            '</div>' +
+            '<div class="mini-progress-track">' +
+              '<div class="mini-progress-fill' + (bors.bestePct >= 100 ? " done" : "") + '" style="width:' + bors.bestePct + '%;"></div>' +
+            '</div>' +
+            '<div class="mini-progress-header" style="font-size:11px;">' +
+              '<span>Inntekt: ' + bors.inntektPct + ' % av 10 M kr</span>' +
+              '<span>Rykte: ' + bors.rykte + ' / ' + bors.kravRykte + '</span>' +
+            '</div>' +
+          '</div>' +
+        '</section>';
+    }
+
+    function renderForLanseringOversikt(valgtKampanje, brukSkyndDeg) {
+      const modell = SPILL_KONFIG.modeller[spill.valg.modellId];
+      const segment = SPILL_KONFIG.segmenter[spill.valg.segmentId];
+      const totalR = hentTotalRegnekraft();
+      const K = SPILL_KONFIG.formler.beregnKapasitetsfaktor(totalR, modell.regnekraftKrav);
+      const lonn = hentLonnPerSyklus();
+      const drift = SPILL_KONFIG.formler.beregnDriftskostnad(
+        hentTotaleOppgraderingsNivaaer(),
+        harLabProsjekt("effektiv_inferens")
+      );
+      const totalUtgift = valgtKampanje.kostnad + lonn + drift;
+      const nesteKal = beregnNesteKalender(spill.kalender.aar, spill.kalender.maaned, 1);
+
+      const kapOk = totalR >= modell.regnekraftKrav;
+      const kapTekst = kapOk
+        ? "Regnekraft OK (" + totalR + " / " + modell.regnekraftKrav + ") · 100 % kapasitet"
+        : "Lav regnekraft (" + totalR + " / " + modell.regnekraftKrav + ") · kvalitet " + Math.round(K * 100) + " % (oppgrader GPU/ML-arkitekt)";
+
+      const teamKval = hentBonusKvalitetFraTeam(spill.valg.modellId);
+      const uxPct = Math.round(hentUxBonus() * 100);
+      const labBrukerPct = Math.round((hentLabBrukerFaktor() - 1) * 100);
+      const hypePct = Math.round(spill.hype * SPILL_KONFIG.hype.brukerBonusPerNivaa * 100);
+      const kampanjePct = Math.round(valgtKampanje.brukerBonus * 100);
+      const totalBrukerBonus = uxPct + labBrukerPct + hypePct + kampanjePct;
+      const inntektBonusPct = spill.prestigepoeng * 10 + spill.prestasjoner.length;
+
+      const kontoEtterUtgift = spill.penger - totalUtgift;
+      const utgiftAdvarsel = kontoEtterUtgift < 0
+        ? '<div class="prelaunch-status danger">Konto før inntekt blir ' + formatKr(kontoEtterUtgift) + ' — kan utløse nødfond hvis inntekten blir lav.</div>'
+        : '';
+
+      const skyndTekst = brukSkyndDeg
+        ? "Skynd deg aktiv: 42 s (+2 gjeld → " + Math.min(SPILL_KONFIG.tekniskGjeld.maks, spill.tekniskGjeld + 2) + "/10)"
+        : "Standard fart: 60 s (ingen ny gjeld)";
+
+      const dataIngAktiv = spill.ansatte.includes("dataingenior");
+      const dataIngTekst = dataIngAktiv && modell.ideal[0] >= 3 ? " (inkl. +7 fra Dataingeniør)" : "";
+
+      return '' +
+        '<div class="prelaunch-box">' +
+          '<div class="prelaunch-title">Viktig før lansering (' + modell.navn + ' · ' + segment.navn + ')</div>' +
+          '<div class="prelaunch-status ' + (kapOk ? "ok" : "warn") + '">' + kapTekst + '</div>' +
+          utgiftAdvarsel +
+          '<div class="kv-row"><span class="kv-key">Faste utgifter (kampanje + lønn + drift)</span><span class="kv-val tabular">' + formatKr(totalUtgift) + '</span></div>' +
+          '<div class="kv-row"><span class="kv-key">Kvalitetsbonus (team/lab/event)</span><span class="kv-val pos tabular">+' + teamKval + ' kval' + dataIngTekst + '</span></div>' +
+          '<div class="kv-row"><span class="kv-key">Brukerbonuser (Hype/UX/Lab/Kampanje)</span><span class="kv-val pos tabular">+' + totalBrukerBonus + ' % brukere</span></div>' +
+          '<div class="kv-row"><span class="kv-key">Permanente inntektsbonuser</span><span class="kv-val pos tabular">+' + inntektBonusPct + ' % inntekt</span></div>' +
+          '<div class="kv-row"><span class="kv-key">Treningstid &amp; neste dato</span><span class="kv-val tabular">' + skyndTekst + ' · til ' + hentMaanedNavn(nesteKal.maaned) + ' År ' + nesteKal.aar + '</span></div>' +
+        '</div>';
+    }
+
+    function renderKontor() {
+      if (spill.sisteResultat) {
+        return renderResultatSkjerm(spill.sisteResultat);
+      }
+      if (spill.aktivTrening) {
+        return renderAktivTrening(spill.aktivTrening);
+      }
+
+      const poengSum = spill.valg.poeng.reduce((a, b) => a + b, 0);
+      const poengIgjen = SPILL_KONFIG.poengSumKrav - poengSum;
+
+      const gjentaStatus = kanGjentaSiste();
+      const gjentaTekst = gjentaStatus.mulig
+        ? "Gjenta siste (" + SPILL_KONFIG.modeller[spill.forrigeOppsett.modellId].navn + " · " + SPILL_KONFIG.segmenter[spill.forrigeOppsett.segmentId].navn + ")"
+        : "Gjenta siste (" + gjentaStatus.grunn + ")";
+
+      const kontraktMaal = spill.aktivKontrakt;
+
+      let modellHtml = "";
+      Object.values(SPILL_KONFIG.modeller).forEach((m) => {
+        const opplaast = spill.opplaasteModeller.includes(m.id);
+        const valgt = spill.valg.modellId === m.id ? " selected" : "";
+        const erKontraktMaal = kontraktMaal && kontraktMaal.modellId === m.id;
+        const prisStr = "×" + String(m.prisfaktor).replace(".", ",");
+        const meta = opplaast
+          ? "Krav " + m.regnekraftKrav + " RK · Pris " + prisStr + (erKontraktMaal ? " · Kontrakt" : "")
+          : "Låses opp i Oppgrader";
+        modellHtml += '<button type="button" class="choice-btn' + valgt + '" data-model="' + m.id + '" ' +
+          (opplaast ? "" : "disabled") + '>' +
+          '<span class="choice-name">' + m.navn + '</span>' +
+          '<span class="choice-meta">' + meta + '</span>' +
+          '</button>';
+      });
+
+      let segmentHtml = "";
+      Object.values(SPILL_KONFIG.segmenter).forEach((s) => {
+        const opplaast = spill.opplaasteSegmenter.includes(s.id);
+        const valgt = spill.valg.segmentId === s.id ? " selected" : "";
+        const erKontraktMaal = kontraktMaal && kontraktMaal.segmentId === s.id;
+        const meta = opplaast
+          ? s.basisBrukere + " base · " + s.betalingPerBruker + " kr" + (erKontraktMaal ? " · Kontrakt" : "")
+          : "Låses opp i Oppgrader";
+        segmentHtml += '<button type="button" class="choice-btn' + valgt + '" data-segment="' + s.id + '" ' +
+          (opplaast ? "" : "disabled") + '>' +
+          '<span class="choice-name">' + s.navn + '</span>' +
+          '<span class="choice-meta">' + meta + '</span>' +
+          '</button>';
+      });
+
+      const kombiNokkel = spill.valg.modellId + "_" + spill.valg.segmentId;
+      const notat = spill.notatbok[kombiNokkel];
+      const notatAlleredeValgt = notat && notat.poeng.every((v, idx) => v === spill.valg.poeng[idx]);
+      const notatHtml = notat
+        ? '<div class="notebook-hint">' +
+            '<div class="notebook-hint-top"><span>Notatbok (beste Q): <strong>' + notat.besteQ + '</strong></span><span class="tabular">[' + notat.poeng.join(" · ") + ']</span></div>' +
+            '<button type="button" id="apply-notebook-btn" class="notebook-apply-btn" ' + (notatAlleredeValgt ? "disabled" : "") + '>' +
+              (notatAlleredeValgt ? "Beste poengfordeling er valgt" : "Bruk beste poengfordeling (Q " + notat.besteQ + ")") +
+            '</button>' +
+          '</div>'
+        : '<div class="notebook-hint"><span>Notatbok: Ingen tidligere lansering for denne kombinasjonen.</span></div>';
+
+      let omraaderHtml = "";
+      SPILL_KONFIG.omraader.forEach((omr, idx) => {
+        const val = spill.valg.poeng[idx];
+        omraaderHtml += '<div class="stat-row">' +
+          '<span class="stat-label">' + omr.navn + '</span>' +
+          '<div class="stepper">' +
+            '<button type="button" class="step-btn" data-stat-idx="' + idx + '" data-delta="-1" aria-label="Reduser ' + omr.navn + '" ' + (val <= 0 ? "disabled" : "") + '>−</button>' +
+            '<span class="step-val tabular">' + val + '</span>' +
+            '<button type="button" class="step-btn" data-stat-idx="' + idx + '" data-delta="1" aria-label="Øk ' + omr.navn + '" ' + (poengIgjen <= 0 ? "disabled" : "") + '>+</button>' +
+          '</div>' +
+        '</div>';
+      });
+
+      let kampanjeHtml = "";
+      SPILL_KONFIG.markedsforing.forEach((k) => {
+        const valgt = spill.valg.kampanjeId === k.id ? " selected" : "";
+        const harRaad = spill.penger >= k.kostnad;
+        const kostnadTekst = k.kostnad > 0 ? formatKr(k.kostnad) : "0 kr";
+        kampanjeHtml += '<button type="button" class="campaign-btn' + valgt + '" data-campaign="' + k.id + '" ' +
+          (!harRaad && !valgt ? "disabled" : "") + '>' +
+          '<div class="campaign-top">' +
+            '<span class="campaign-name">' + k.navn + '</span>' +
+            '<span class="campaign-cost tabular">' + (harRaad ? kostnadTekst : "Mangler " + formatKr(k.kostnad - spill.penger)) + '</span>' +
+          '</div>' +
+          '<span class="campaign-desc">' + k.beskrivelse + '</span>' +
+          (k.advarsel ? '<span class="campaign-warn">' + k.advarsel + '</span>' : '') +
+        '</button>';
+      });
+
+      const valgtKampanje = hentKampanjeDef(spill.valg.kampanjeId);
+      const kampanjeOverBudget = spill.penger < valgtKampanje.kostnad;
+      const gjeldMaks = spill.tekniskGjeld >= SPILL_KONFIG.tekniskGjeld.maks;
+      const brukSkyndDeg = spill.valg.skyndDeg && !gjeldMaks;
+      const treningsTid = brukSkyndDeg ? SPILL_KONFIG.tiderSekunder.skyndDeg : SPILL_KONFIG.tiderSekunder.standard;
+
+      const startDeaktivert = poengIgjen !== 0 || kampanjeOverBudget;
+      let startKnappTekst = "Start trening (" + treningsTid + " s)";
+      if (poengIgjen !== 0) {
+        startKnappTekst = "Fordel alle 10 poeng (" + poengIgjen + " igjen)";
+      } else if (kampanjeOverBudget) {
+        startKnappTekst = "Mangler " + formatKr(valgtKampanje.kostnad - spill.penger) + " til kampanje";
+      }
+
+      return renderFremskrittKortKontor() +
+        renderLabMerkeKontor() +
+        renderKontraktKort() +
+        renderRivalKortKontor() +
+        '<section class="card">' +
+          '<div style="display:flex;flex-direction:column;gap:10px;margin-bottom:12px;">' +
+            '<button type="button" id="repeat-last-btn" class="secondary-btn" ' + (gjentaStatus.mulig ? "" : "disabled") + '>' +
+              gjentaTekst +
+            '</button>' +
+          '</div>' +
+          '<h2 class="section-title">1. Velg modell og marked</h2>' +
+          '<p class="section-sub">Modelltype</p>' +
+          '<div class="option-grid">' + modellHtml + '</div>' +
+          '<p class="section-sub" style="margin-top: 12px;">Markedssegment</p>' +
+          '<div class="option-grid">' + segmentHtml + '</div>' +
+          notatHtml +
+        '</section>' +
+        '<section class="card">' +
+          '<div class="points-header">' +
+            '<h2 class="section-title" style="margin:0;">2. Fordel 10 poeng</h2>' +
+            '<span class="points-remaining tabular' + (poengIgjen !== 0 ? " warn" : "") + '">Igjen: ' + poengIgjen + '</span>' +
+          '</div>' +
+          omraaderHtml +
+        '</section>' +
+        '<section class="card">' +
+          '<h2 class="section-title">3. Markedsføring (valgfritt)</h2>' +
+          '<p class="section-sub">Kostnad trekkes ved start. Virker ikke på «Rydd opp».</p>' +
+          '<div class="campaign-list">' + kampanjeHtml + '</div>' +
+        '</section>' +
+        '<section class="card">' +
+          '<div class="debt-box">' +
+            '<div class="debt-header">' +
+              '<span>Teknisk gjeld (−1 kvalitet per poeng)</span>' +
+              '<span class="debt-value tabular' + (spill.tekniskGjeld >= 8 ? " high" : "") + '">' + spill.tekniskGjeld + ' / ' + SPILL_KONFIG.tekniskGjeld.maks + '</span>' +
+            '</div>' +
+            renderForLanseringOversikt(valgtKampanje, brukSkyndDeg) +
+            '<button type="button" id="toggle-rush-btn" class="toggle-btn' + (brukSkyndDeg ? " active" : "") + '" ' + (gjeldMaks ? "disabled" : "") + '>' +
+              '<span>Skynd deg (−30 % treningstid, +2 gjeld)</span>' +
+              '<span class="toggle-pill">' + (gjeldMaks ? "Låst (10/10)" : (brukSkyndDeg ? "PÅ" : "AV")) + '</span>' +
+            '</button>' +
+            '<div class="action-stack">' +
+              '<button type="button" id="start-train-btn" class="primary-btn" ' + (startDeaktivert ? "disabled" : "") + '>' +
+                startKnappTekst +
+              '</button>' +
+              '<button type="button" id="cleanup-btn" class="secondary-btn" ' + (spill.tekniskGjeld <= 0 ? "disabled" : "") + '>' +
+                'Rydd opp teknisk gjeld (' + SPILL_KONFIG.tiderSekunder.ryddOpp + ' s · 0 kr inntekt)' +
+              '</button>' +
+            '</div>' +
+          '</div>' +
+        '</section>';
+    }
+
+    function renderAktivTrening(tr) {
+      const naa = Date.now();
+      const totalMs = tr.sluttTid - tr.startTid;
+      const fremdrift = totalMs > 0 ? Math.min(1, (naa - tr.startTid) / totalMs) : 1;
+      const igjenSek = Math.max(0, Math.ceil((tr.sluttTid - naa) / 1000));
+
+      const tittel = tr.type === "ryddOpp"
+        ? "Rydder opp teknisk gjeld"
+        : SPILL_KONFIG.modeller[tr.modellId].navn + " · " + SPILL_KONFIG.segmenter[tr.segmentId].navn;
+
+      let hendelserHtml = "";
+      if (tr.hendelser.length > 0) {
+        hendelserHtml = '<div class="event-feed">';
+        tr.hendelser.forEach((h) => {
+          const pos = h.kvalitetDelta >= 0;
+          hendelserHtml += '<div class="event-item">' +
+            '<span>' + h.tekst + '</span>' +
+            '<span class="event-delta tabular ' + (pos ? "pos" : "neg") + '">' + (pos ? "+" : "") + h.kvalitetDelta + ' kval.</span>' +
+          '</div>';
+        });
+        hendelserHtml += '</div>';
+      } else if (tr.type === "modell") {
+        hendelserHtml = '<div class="event-feed"><div class="event-item"><span>Trening pågår uten hendelser foreløpig.</span></div></div>';
+      }
+
+      return renderLabMerkeKontor() +
+        '<section class="card">' +
+          '<h2 class="section-title">' + (tr.type === "ryddOpp" ? "Opprydning pågår" : "Trening pågår") + '</h2>' +
+          '<p class="section-sub">' + tittel + '</p>' +
+          '<div class="progress-track">' +
+            '<div id="progress-fill" class="progress-fill" style="width:' + Math.round(fremdrift * 100) + '%"></div>' +
+          '</div>' +
+          '<div class="training-meta">' +
+            '<span>Varighet: ' + tr.varighetSek + ' s</span>' +
+            '<span id="training-remaining" class="tabular">' + igjenSek + ' s igjen</span>' +
+          '</div>' +
+          hendelserHtml +
+        '</section>';
+    }
+
+    function renderResultatSkjerm(res) {
+      const nodfondHtml = res.nodfondTekst
+        ? '<div class="notice-banner">' + res.nodfondTekst + '</div>'
+        : '';
+
+      const kal = res.kalSteg;
+      const datoTekst = kal
+        ? "År " + kal.syklusAar + " · " + kal.syklusMaanedNavn + " (Mnd " + kal.syklusMaaned + ")"
+        : "";
+      const aarBannerHtml = kal && kal.nyttAar
+        ? '<div class="breakthrough-banner">År ' + kal.syklusAar + ' fullført! Selskapet går nå inn i År ' + kal.nesteAar + ' (' + kal.nesteMaanedNavn + ').</div>'
+        : '';
+
+      if (res.type === "ryddOpp") {
+        return '' +
+          '<section class="card">' +
+            '<h2 class="section-title">' + res.tittel + '</h2>' +
+            '<p class="section-sub">' + (datoTekst ? datoTekst + ' · ' : '') + 'Kodebasen er renset og klar for nye modeller.</p>' +
+            aarBannerHtml +
+            nodfondHtml +
+            '<div class="kv-list">' +
+              '<div class="kv-row"><span class="kv-key">Fjernet teknisk gjeld</span><span class="kv-val pos tabular">−' + res.fjernetGjeld + '</span></div>' +
+              '<div class="kv-row"><span class="kv-key">Inntekt</span><span class="kv-val tabular">0 kr</span></div>' +
+              '<div class="kv-row"><span class="kv-key">Lønn</span><span class="kv-val tabular ' + (res.lonn > 0 ? "neg" : "") + '">' + (res.lonn > 0 ? "−" : "") + formatKr(res.lonn) + '</span></div>' +
+              '<div class="kv-row"><span class="kv-key">Driftskostnad</span><span class="kv-val tabular ' + (res.driftskostnad > 0 ? "neg" : "") + '">' + (res.driftskostnad > 0 ? "−" : "") + formatKr(res.driftskostnad) + '</span></div>' +
+              '<div class="kv-row"><span class="kv-key">Netto</span><span class="kv-val neg tabular">' + formatKr(res.netto) + '</span></div>' +
+            '</div>' +
+            '<button type="button" id="next-cycle-btn" class="primary-btn">Neste syklus</button>' +
+          '</section>';
+      }
+
+      const multTekst = String(res.gjennombruddMult || 1.5).replace(".", ",");
+      const gjennombruddHtml = res.erGjennombrudd
+        ? '<div class="breakthrough-banner">Gjennombrudd! ×' + multTekst + ' brukere, ×' + multTekst + ' inntekt og +5 Rykte.</div>'
+        : '';
+
+      const labHtml = res.labFullfortTekst
+        ? '<div class="breakthrough-banner">' + res.labFullfortTekst + '</div>'
+        : '';
+
+      const kontraktHtml = res.kontraktStatusTekst
+        ? '<div class="' + (res.kontraktOppfylt ? "breakthrough-banner" : "crisis-banner") + '">' + res.kontraktStatusTekst + '</div>'
+        : '';
+
+      const kampanjeHtml = res.kampanjeAdvarselTekst
+        ? '<div class="crisis-banner">' + res.kampanjeAdvarselTekst + '</div>'
+        : '';
+
+      const kriseHtml = res.kriseUtlost
+        ? '<div class="crisis-banner">Teknisk gjeld nådde 10! Nødfiks kostet ' + formatKr(res.kriseKostnad) + ' (gjeld satt til ' + SPILL_KONFIG.tekniskGjeld.gjeldEtterKrise + ').</div>'
+        : '';
+
+      const andelProsent = Math.round(res.markedsandel * 100);
+      const treffProsent = Math.round((res.treff || 0) * 100);
+      const kapProsent = Math.round((res.K !== undefined ? res.K : 1) * 100);
+      const suksessProsent = Math.round((res.suksessgrad || 0) * 100);
+
+      let anmeldelserHtml = '<div class="reviews-list">';
+      res.anmeldelser.forEach((a) => {
+        anmeldelserHtml += '<div class="review-item">' +
+          '<div class="review-site">' + a.nettsted + '</div>' +
+          '<div class="review-quote">' + a.tekst + '</div>' +
+        '</div>';
+      });
+      anmeldelserHtml += '</div>';
+
+      return '' +
+        '<section class="card">' +
+          '<div class="score-hero">' +
+            '<div>' +
+              '<h2 class="section-title" style="margin-bottom:2px;">Lanseringsresultat</h2>' +
+              '<span class="score-label">' + (datoTekst ? datoTekst + ' · ' : '') + res.modellNavn + ' · ' + res.segmentNavn + '</span>' +
+            '</div>' +
+            '<div class="score-big tabular">' + res.Q + '<span style="font-size:15px;color:var(--text-muted);font-weight:600;">/100</span></div>' +
+          '</div>' +
+          aarBannerHtml +
+          gjennombruddHtml +
+          labHtml +
+          kontraktHtml +
+          kampanjeHtml +
+          kriseHtml +
+          nodfondHtml +
+          '<div class="kv-list">' +
+            '<div class="kv-row"><span class="kv-key">Brukere</span><span class="kv-val tabular">' + res.brukere.toLocaleString("nb-NO") + '</span></div>' +
+            '<div class="kv-row"><span class="kv-key">Treff / Kapasitet / Sjanse</span><span class="kv-val tabular">' + treffProsent + ' % · ' + kapProsent + ' % RK · ' + suksessProsent + ' %</span></div>' +
+            '<div class="kv-row"><span class="kv-key">Rival (' + SPILL_KONFIG.rival.navn + ')</span><span class="kv-val tabular">' + res.rivalBrukere.toLocaleString("nb-NO") + (res.rivalStorsatsing ? " (Storsatsing!)" : "") + '</span></div>' +
+            '<div class="kv-row"><span class="kv-key">Markedsandel</span><span class="kv-val tabular">' + andelProsent + ' %</span></div>' +
+            '<div class="kv-row"><span class="kv-key">Rivalstatus</span><span class="kv-val">' + res.rivalNesteTekst + '</span></div>' +
+            '<div class="kv-row"><span class="kv-key">Bruttoinntekt</span><span class="kv-val tabular">' + formatKr(res.brutto) + '</span></div>' +
+            '<div class="kv-row"><span class="kv-key">Lønnskostnad</span><span class="kv-val tabular ' + (res.lonn > 0 ? "neg" : "") + '">' + (res.lonn > 0 ? "−" : "") + formatKr(res.lonn) + '</span></div>' +
+            '<div class="kv-row"><span class="kv-key">Driftskostnad</span><span class="kv-val tabular ' + (res.driftskostnad > 0 ? "neg" : "") + '">' + (res.driftskostnad > 0 ? "−" : "") + formatKr(res.driftskostnad) + '</span></div>' +
+            '<div class="kv-row"><span class="kv-key">Netto resultat</span><span class="kv-val tabular ' + (res.netto >= 0 ? "pos" : "neg") + '">' + (res.netto >= 0 ? "+" : "") + formatKr(res.netto) + '</span></div>' +
+            '<div class="kv-row"><span class="kv-key">Rykteendring</span><span class="kv-val tabular ' + (res.rykteEndring >= 0 ? "pos" : "neg") + '">' + (res.rykteEndring >= 0 ? "+" : "") + res.rykteEndring + '</span></div>' +
+            '<div class="kv-row"><span class="kv-key">Hype</span><span class="kv-val">' + res.hypeEndringTekst + '</span></div>' +
+          '</div>' +
+          anmeldelserHtml +
+          '<button type="button" id="next-cycle-btn" class="primary-btn">Neste syklus</button>' +
+        '</section>';
+    }
+
+    function renderOppgraderinger() {
+      const effektivInferens = harLabProsjekt("effektiv_inferens");
+      const driftskostnad = SPILL_KONFIG.formler.beregnDriftskostnad(
+        hentTotaleOppgraderingsNivaaer(),
+        effektivInferens
+      );
+      const driftOkning = Math.round(SPILL_KONFIG.okonomi.driftPerOppgraderingsnivaa * (effektivInferens ? 0.80 : 1));
+      const valgtModell = SPILL_KONFIG.modeller[spill.valg.modellId];
+      const totalNivaaer = hentTotaleOppgraderingsNivaaer();
+
+      let html = '' +
+        '<section class="card">' +
+          '<h2 class="section-title">Oppgraderinger</h2>' +
+          '<div class="kv-list" style="margin-bottom:0;">' +
+            '<div class="kv-row"><span class="kv-key">Driftskostnad nå</span><span class="kv-val tabular">' + formatKr(driftskostnad) + '/syklus</span></div>' +
+            '<div class="kv-row"><span class="kv-key">Regnekraft / Kjøpte nivåer</span><span class="kv-val tabular">' + spill.regnekraft + ' RK · ' + totalNivaaer + ' nivåer</span></div>' +
+            '<div class="kv-row"><span class="kv-key">Valgt modell (' + valgtModell.navn + ')</span><span class="kv-val tabular">Krav ' + valgtModell.regnekraftKrav + ' RK</span></div>' +
+          '</div>' +
+        '</section>';
+
+      SPILL_KONFIG.oppgraderinger.forEach((oppg) => {
+        const nivaa = hentOppgraderingsNivaa(oppg.id);
+        const status = sjekkOppgraderingsKrav(oppg);
+        const nivaaTekst = "Nivå " + nivaa + " / " + oppg.maksNivaa;
+        const prisTekst = status.maksNaadd ? "Maks nivå" : formatKr(status.pris);
+        const knappTekst = status.maksNaadd
+          ? "Maks nivå nådd"
+          : (status.kanKjopes ? "Kjøp (" + formatKr(status.pris) + ")" : status.manglerTekst);
+
+        html += '' +
+          '<section class="card item-card">' +
+            '<div class="item-header">' +
+              '<h3 class="item-name">' + oppg.navn + '</h3>' +
+              '<span class="item-meta-right tabular' + (status.maksNaadd ? " done" : "") + '">' + nivaaTekst + ' · ' + prisTekst + '</span>' +
+            '</div>' +
+            '<p class="item-effect">' + oppg.effektTekst + '</p>' +
+            '<p class="item-req' + (!status.maksNaadd && !status.kanKjopes ? " missing" : "") + '">Krav: ' + oppg.kravTekst + (status.maksNaadd ? '' : ' · +' + driftOkning + ' kr/syklus i drift') + '</p>' +
+            '<button type="button" class="buy-btn" data-upgrade="' + oppg.id + '" ' + (status.kanKjopes ? "" : "disabled") + '>' +
+              knappTekst +
+            '</button>' +
+          '</section>';
+      });
+
+      return html;
+    }
+
+    function renderAnsatte() {
+      const lonnSum = hentLonnPerSyklus();
+      const mellomSykluser = !spill.aktivTrening && !spill.sisteResultat;
+      const valgtModell = SPILL_KONFIG.modeller[spill.valg.modellId];
+      const uxPct = Math.round(hentUxBonus() * 100);
+      const ansattRk = hentRegnekraftFraAnsatte();
+      const straffFaktor = hentHendelseStraffFaktor();
+
+      let html = '' +
+        '<section class="card">' +
+          '<h2 class="section-title">Ansatte (' + spill.ansatte.length + '/' + SPILL_KONFIG.ansatte.length + ')</h2>' +
+          '<div class="kv-list" style="margin-bottom:4px;">' +
+            '<div class="kv-row"><span class="kv-key">Total lønn per syklus</span><span class="kv-val tabular">' + formatKr(lonnSum) + '</span></div>' +
+            '<div class="kv-row"><span class="kv-key">Team-bonuser nå</span><span class="kv-val pos tabular">+' + ansattRk + ' RK · +' + uxPct + ' % brukere' + (straffFaktor < 1 ? ' · −50 % straff' : '') + '</span></div>' +
+          '</div>' +
+          '<p class="item-req">Kan ansettes og sies opp mellom sykluser. Påvirker neste trening umiddelbart.</p>' +
+        '</section>';
+
+      SPILL_KONFIG.ansatte.forEach((rolle) => {
+        const erAnsatt = spill.ansatte.includes(rolle.id);
+        const harRaad = spill.penger >= rolle.lonn;
+        let deaktivert = !mellomSykluser;
+        let knappTekst = "";
+
+        if (erAnsatt) {
+          knappTekst = mellomSykluser ? "Si opp" : "Låst under syklus";
+        } else if (!mellomSykluser) {
+          knappTekst = "Tilgjengelig mellom sykluser";
+        } else if (!harRaad) {
+          deaktivert = true;
+          knappTekst = "Mangler " + formatKr(rolle.lonn - spill.penger);
+        } else {
+          knappTekst = "Ansett (" + formatKr(rolle.lonn) + "/syklus)";
+        }
+
+        let kontekstTekst = "Krav: Maks 1 per rolle · Lønn trekkes hver syklus";
+        if (rolle.id === "dataingenior") {
+          kontekstTekst = valgtModell.ideal[0] >= rolle.dataIdealTerskel
+            ? "Gir +7 kval på valgt modell (" + valgtModell.navn + " har Data-ideal " + valgtModell.ideal[0] + ")"
+            : "Gir +5 kval på " + valgtModell.navn + " (+7 ved Data-ideal ≥ 3)";
+        }
+
+        html += '' +
+          '<section class="card item-card">' +
+            '<div class="item-header">' +
+              '<h3 class="item-name">' + rolle.navn + '</h3>' +
+              '<span class="item-meta-right tabular' + (erAnsatt ? " done" : "") + '">' + (erAnsatt ? "Ansatt" : "Ledig") + ' · ' + formatKr(rolle.lonn) + '</span>' +
+            '</div>' +
+            '<p class="item-effect">' + rolle.effektTekst + '</p>' +
+            '<p class="item-req">' + kontekstTekst + '</p>' +
+            '<button type="button" class="buy-btn' + (erAnsatt ? " secondary" : "") + '" data-employee="' + rolle.id + '" ' + (deaktivert ? "disabled" : "") + '>' +
+              knappTekst +
+            '</button>' +
+          '</section>';
+      });
+
+      return html;
+    }
+
+    function renderLab() {
+      let aktivHtml = '' +
+        '<section class="card">' +
+          '<h2 class="section-title">Forskningslab</h2>' +
+          '<p class="section-sub" style="margin:0;">Ingen aktiv forskning. Velg ett prosjekt under — det telles ned med 1 for hver fullførte lansering og beholdes resten av runden.</p>' +
+        '</section>';
+
+      if (spill.lab.aktivtProsjekt) {
+        const def = hentLabDef(spill.lab.aktivtProsjekt.id);
+        const n = spill.lab.aktivtProsjekt.sykluserIgjen;
+        const syklusTekst = n === 1 ? "1 syklus igjen" : n + " sykluser igjen";
+        const ferdigKal = beregnNesteKalender(spill.kalender.aar, spill.kalender.maaned, Math.max(0, n - 1));
+        aktivHtml = '' +
+          '<section class="card contract-card active">' +
+            '<div class="item-header">' +
+              '<h2 class="section-title" style="margin:0;">Aktiv forskning: ' + (def ? def.navn : "") + '</h2>' +
+              '<span class="item-meta-right tabular">' + syklusTekst + '</span>' +
+            '</div>' +
+            '<p class="item-effect" style="margin-top:6px;">' + (def ? def.effektTekst : "") + '</p>' +
+            '<p class="item-req" style="margin-top:4px;">Fullføres etter lanseringen i ' + hentMaanedNavn(ferdigKal.maaned) + ' År ' + ferdigKal.aar + ' (' + spill.lab.fullforteProsjekter.length + '/6 fullført).</p>' +
+          '</section>';
+      }
+
+      let listeHtml = "";
+      SPILL_KONFIG.lab.prosjekter.forEach((p) => {
+        const status = sjekkLabProsjektKrav(p);
+        let metaHoyre = p.sykluser + " sykluser · " + formatKr(p.kostnad);
+        if (status.fullfort) {
+          metaHoyre = "Fullført";
+        } else if (status.aktiv) {
+          metaHoyre = spill.lab.aktivtProsjekt.sykluserIgjen + " sykluser igjen";
+        }
+
+        const knappTekst = status.kanStartes
+          ? "Start forskning (" + formatKr(p.kostnad) + ")"
+          : status.manglerTekst;
+
+        listeHtml += '' +
+          '<section class="card item-card">' +
+            '<div class="item-header">' +
+              '<h3 class="item-name">' + p.nummer + '. ' + p.navn + '</h3>' +
+              '<span class="item-meta-right tabular' + (status.fullfort ? " done" : "") + '">' + metaHoyre + '</span>' +
+            '</div>' +
+            '<p class="item-effect">' + p.effektTekst + '</p>' +
+            '<p class="item-req' + (!status.fullfort && !status.aktiv && !status.kanStartes ? " missing" : "") + '">Krav: ' + p.kravTekst + '</p>' +
+            '<button type="button" class="buy-btn' + (status.fullfort ? " secondary" : "") + '" data-lab-project="' + p.id + '" ' + (status.kanStartes ? "" : "disabled") + '>' +
+              knappTekst +
+            '</button>' +
+          '</section>';
+      });
+
+      return aktivHtml + listeHtml;
+    }
+
+    function renderPrestigeSeksjon(kanBors, opptjentPrestige, kvalBonusPct, inntektBonusPct) {
+      const bors = beregnBorsFremskritt();
+      const kravTekst = "Krav: " + formatKr(SPILL_KONFIG.prestige.kravTotalInntekt) + " inntekt i runden eller Rykte " + SPILL_KONFIG.prestige.kravRykte + ".";
+      const knappTekst = !kanBors
+        ? "Låst (mangler inntekt eller Rykte)"
+        : (bekreftBorsnotering
+            ? "Bekreft børsnotering (+" + opptjentPrestige + " prestisje)"
+            : "Børsnoter / Selg selskapet (+" + opptjentPrestige + " prestisje)");
+
+      return '' +
+        '<section class="card">' +
+          '<h2 class="section-title">Børsnotering &amp; Prestige</h2>' +
+          '<div class="kv-list">' +
+            '<div class="kv-row"><span class="kv-key">Prestigepoeng</span><span class="kv-val tabular">' + spill.prestigepoeng + '</span></div>' +
+            '<div class="kv-row"><span class="kv-key">Permanent bonus</span><span class="kv-val pos tabular">+' + kvalBonusPct + ' % kval · +' + inntektBonusPct + ' % inntekt</span></div>' +
+          '</div>' +
+          '<div class="mini-progress-wrap" style="margin-bottom:12px;">' +
+            '<div class="mini-progress-header"><span>Runde-inntekt</span><strong class="tabular">' + formatKr(bors.inntekt) + ' / ' + formatKr(bors.kravInntekt) + ' (' + bors.inntektPct + ' %)</strong></div>' +
+            '<div class="mini-progress-track"><div class="mini-progress-fill' + (bors.inntektPct >= 100 ? " done" : "") + '" style="width:' + bors.inntektPct + '%;"></div></div>' +
+            '<div class="mini-progress-header" style="margin-top:4px;"><span>Rykte</span><strong class="tabular">' + bors.rykte + ' / ' + bors.kravRykte + ' (' + bors.ryktePct + ' %)</strong></div>' +
+            '<div class="mini-progress-track"><div class="mini-progress-fill' + (bors.ryktePct >= 100 ? " done" : "") + '" style="width:' + bors.ryktePct + '%;"></div></div>' +
+          '</div>' +
+          '<p class="item-req" style="margin-bottom:10px;">' + kravTekst + ' Notatbok, prestasjoner og prestisjepoeng beholdes.</p>' +
+          '<button type="button" id="prestige-btn" class="' + (bekreftBorsnotering ? "danger-btn" : "primary-btn") + '" ' + (kanBors ? "" : "disabled") + '>' +
+            knappTekst +
+          '</button>' +
+        '</section>';
+    }
+
+    function renderPrestasjonerSeksjon() {
+      const antall = spill.prestasjoner.length;
+      const total = SPILL_KONFIG.prestasjoner.liste.length;
+      const bonusPct = antall;
+
+      let raderHtml = '<div class="achievement-list">';
+      SPILL_KONFIG.prestasjoner.liste.forEach((p, idx) => {
+        const opplaast = spill.prestasjoner.includes(p.id);
+        raderHtml += '<div class="achievement-row' + (opplaast ? " unlocked" : "") + '">' +
+          '<div>' +
+            '<div style="font-weight:700;">' + (idx + 1) + '. ' + p.navn + '</div>' +
+            '<div style="font-size:12px;">' + p.beskrivelse + '</div>' +
+          '</div>' +
+          '<span class="achievement-badge">' + (opplaast ? "+1 % aktiv" : "Låst") + '</span>' +
+        '</div>';
+      });
+      raderHtml += '</div>';
+
+      return '' +
+        '<section class="card">' +
+          '<div class="item-header" style="margin-bottom:8px;">' +
+            '<h2 class="section-title" style="margin:0;">Prestasjoner (' + antall + '/' + total + ')</h2>' +
+            '<span class="item-meta-right done tabular">+' + bonusPct + ' % inntekt fra prestasjoner</span>' +
+          '</div>' +
+          raderHtml +
+        '</section>';
+    }
+
+    function renderSelskap() {
+      const notatListe = Object.values(spill.notatbok);
+      let notatHtml = '<p class="section-sub" style="margin:0;">Ingen lanseringer registrert ennå.</p>';
+      if (notatListe.length > 0) {
+        notatHtml = '<div class="notebook-list">';
+        notatListe.forEach((n) => {
+          const modNavn = SPILL_KONFIG.modeller[n.modellId].navn;
+          const segNavn = SPILL_KONFIG.segmenter[n.segmentId].navn;
+          notatHtml += '<div class="notebook-row">' +
+            '<span><strong>' + modNavn + '</strong> · ' + segNavn + '</span>' +
+            '<span class="tabular">Q ' + n.besteQ + ' [' + n.poeng.join(",") + ']</span>' +
+          '</div>';
+        });
+        notatHtml += '</div>';
+      }
+
+      const historikk = spill.statistikk.sisteLanseringer || [];
+      let historikkHtml = '<p class="section-sub" style="margin:0;">Ingen lanseringer fullført ennå.</p>';
+      if (historikk.length > 0) {
+        historikkHtml = '<div class="history-list">';
+        historikk.forEach((h) => {
+          const nettoPos = h.netto >= 0;
+          historikkHtml += '<div class="history-row">' +
+            '<div class="history-top">' +
+              '<strong>' + h.modellNavn + ' · ' + h.segmentNavn + (h.erGjennombrudd ? ' (Gjennombrudd)' : '') + '</strong>' +
+              '<span class="tabular" style="font-weight:700;">Q ' + h.Q + '</span>' +
+            '</div>' +
+            '<div class="history-meta tabular">' +
+              '<span>År ' + h.aar + ' · ' + h.maanedNavn + ' · ' + h.brukere.toLocaleString("nb-NO") + ' brukere</span>' +
+              '<span class="' + (nettoPos ? "kv-val pos" : "kv-val neg") + '">' + (nettoPos ? "+" : "") + formatKr(h.netto) + '</span>' +
+            '</div>' +
+          '</div>';
+        });
+        historikkHtml += '</div>';
+      }
+
+      const logg = spill.utviklerlogg;
+      const loggQ = logg.sisteKvalitet !== null ? String(logg.sisteKvalitet) : "—";
+      const loggTreff = logg.sisteTreff !== null ? logg.sisteTreff.toFixed(2) : "—";
+      const loggSuksess = logg.sisteSuksessgrad !== null ? Math.round(logg.sisteSuksessgrad * 100) + " %" : "—";
+      const loggK = logg.sisteKapasitetsfaktor !== null ? logg.sisteKapasitetsfaktor.toFixed(2) : "—";
+      const loggNetto = logg.sisteNetto !== null ? formatKr(logg.sisteNetto) : "—";
+      const loggMarkedsandel = logg.sisteMarkedsandel !== null ? Math.round(logg.sisteMarkedsandel * 100) + " %" : "—";
+      const loggRivalBrukere = logg.sisteRivalBrukere !== null ? logg.sisteRivalBrukere.toLocaleString("nb-NO") : "—";
+
+      const aktivLabDef = spill.lab.aktivtProsjekt ? hentLabDef(spill.lab.aktivtProsjekt.id) : null;
+      const aktivLabTekst = aktivLabDef
+        ? aktivLabDef.navn + " (" + spill.lab.aktivtProsjekt.sykluserIgjen + " sykluser igjen)"
+        : "Ingen";
+
+      const fullforteLabNavn = spill.lab.fullforteProsjekter
+        .map((id) => {
+          const d = hentLabDef(id);
+          return d ? d.navn : id;
+        });
+      const fullforteLabTekst = fullforteLabNavn.length > 0 ? fullforteLabNavn.join(", ") : "Ingen";
+
+      const valgtKampanjeDef = hentKampanjeDef(spill.valg.kampanjeId);
+      const sisteKampanjeDef = hentKampanjeDef(logg.sisteKampanjeId || "ingen");
+      const sisteUthentingTekst = spill.investorbrev.streak > 0
+        ? formatTidspunkt(spill.investorbrev.sistUthentetTid)
+        : "Ikke hentet ennå (base " + formatTidspunkt(spill.investorbrev.sistUthentetTid) + ")";
+
+      const totalRegnekraft = hentTotalRegnekraft();
+      const valgtModell = SPILL_KONFIG.modeller[spill.valg.modellId];
+      const totalKvalitetsbonus = hentBonusKvalitetFraTeam(spill.valg.modellId);
+      const lonnskostnad = hentLonnPerSyklus();
+
+      const kanBors = kanBorsnotere();
+      const opptjentPrestige = beregnOpptjentPrestige();
+      const kvalBonusPct = spill.prestigepoeng * 5;
+      const inntektBonusPct = spill.prestigepoeng * 10;
+
+      const nullstillHtml = visNullstillKnapp
+        ? '<div style="margin-top:12px;">' +
+            '<button type="button" id="reset-save-btn" class="' + (bekreftNullstill ? "danger-btn" : "secondary-btn") + '">' +
+              (bekreftNullstill ? "Trykk igjen for å bekrefte nullstilling" : "Nullstill lagring") +
+            '</button>' +
+          '</div>'
+        : '';
+
+      return '' +
+        '<section class="card">' +
+          '<h2 id="company-title" class="section-title hold-target">Selskapsoversikt</h2>' +
+          '<div class="kv-list" style="margin-bottom:0;">' +
+            '<div class="kv-row"><span class="kv-key">Dato i spillet</span><span class="kv-val tabular">' + hentKalenderTekst(spill.kalender.aar, spill.kalender.maaned) + '</span></div>' +
+            '<div class="kv-row"><span class="kv-key">Aktive brukere (siste)</span><span class="kv-val tabular">' + (spill.statistikk.sisteBrukere || 0).toLocaleString("nb-NO") + '</span></div>' +
+            '<div class="kv-row"><span class="kv-key">Totalt brukere betjent</span><span class="kv-val tabular">' + (spill.statistikk.totaltBrukere || 0).toLocaleString("nb-NO") + '</span></div>' +
+            '<div class="kv-row"><span class="kv-key">Lanseringer (totalt)</span><span class="kv-val tabular">' + spill.statistikk.antallLanseringer + '</span></div>' +
+            '<div class="kv-row"><span class="kv-key">Inntekt denne runden</span><span class="kv-val tabular">' + formatKr(spill.overraskelse.rundeTotalInntekt) + '</span></div>' +
+            '<div class="kv-row"><span class="kv-key">Total inntekt (historisk)</span><span class="kv-val tabular">' + formatKr(spill.statistikk.totalInntekt) + '</span></div>' +
+            '<div class="kv-row"><span class="kv-key">Høyeste kvalitet</span><span class="kv-val tabular">' + (spill.statistikk.hoyesteKvalitet || "—") + '</span></div>' +
+            '<div class="kv-row"><span class="kv-key">Gründer-nødfond brukt</span><span class="kv-val tabular">' + spill.nodfondBrukt + ' / ' + SPILL_KONFIG.okonomi.maksNodfond + '</span></div>' +
+            '<div class="kv-row"><span class="kv-key">Børsnoteringer</span><span class="kv-val tabular">' + spill.antallBorsnoteringer + '</span></div>' +
+          '</div>' +
+        '</section>' +
+        renderPrestigeSeksjon(kanBors, opptjentPrestige, kvalBonusPct, inntektBonusPct) +
+        '<section class="card">' +
+          '<h2 class="section-title">Siste lanseringer</h2>' +
+          historikkHtml +
+        '</section>' +
+        renderPrestasjonerSeksjon() +
+        '<section class="card">' +
+          '<h2 class="section-title">Notatbok</h2>' +
+          notatHtml +
+        '</section>' +
+        '<section class="card">' +
+          '<h2 class="section-title">Utviklerlogg</h2>' +
+          '<div class="log-box tabular">' +
+            '<div>Kalender: ' + hentKalenderTekst(spill.kalender.aar, spill.kalender.maaned) + ' (syklus ' + spill.kalender.rundeSykluser + ' i runden / ' + spill.kalender.totalSykluser + ' totalt)</div>' +
+            '<div>Siste brukere / totalt: ' + (spill.statistikk.sisteBrukere || 0).toLocaleString("nb-NO") + ' / ' + (spill.statistikk.totaltBrukere || 0).toLocaleString("nb-NO") + '</div>' +
+            '<div>Siste kvalitet (Q): ' + loggQ + '</div>' +
+            '<div>Siste Treff / Kapasitet (K): ' + loggTreff + ' / ' + loggK + '</div>' +
+            '<div>Siste suksessgrad: ' + loggSuksess + '</div>' +
+            '<div>Total regnekraft (R): ' + totalRegnekraft + '</div>' +
+            '<div>Total kvalitetsbonus (' + valgtModell.navn + '): +' + totalKvalitetsbonus + '</div>' +
+            '<div>Lønnskostnad per syklus: ' + formatKr(lonnskostnad) + '</div>' +
+            '<div>Siste netto: ' + loggNetto + '</div>' +
+            '<div>Aktivt forskningsprosjekt: ' + aktivLabTekst + '</div>' +
+            '<div>Fullførte prosjekter: ' + fullforteLabTekst + '</div>' +
+            '<div>Siste markedsandel: ' + loggMarkedsandel + ' (Rivalens brukere: ' + loggRivalBrukere + ')</div>' +
+            '<div>Markedsføringsvalg: ' + valgtKampanjeDef.navn + ' (siste lansering: ' + sisteKampanjeDef.navn + ')</div>' +
+            '<div>Prestasjoner: ' + spill.prestasjoner.length + ' / ' + SPILL_KONFIG.prestasjoner.liste.length + ' (+' + spill.prestasjoner.length + ' % inntekt)</div>' +
+            '<div>Investorbrev-streak: ' + spill.investorbrev.streak + ' / ' + SPILL_KONFIG.investorbrev.maksStreak + '</div>' +
+            '<div>Siste uthentingstidspunkt: ' + sisteUthentingTekst + '</div>' +
+          '</div>' +
+          nullstillHtml +
+        '</section>';
+    }
+
+    function renderInnhold() {
+      const main = document.getElementById("main-content");
+      if (spill.aktivFane === "kontor") {
+        main.innerHTML = renderKontor();
+      } else if (spill.aktivFane === "oppgraderinger") {
+        main.innerHTML = renderOppgraderinger();
+      } else if (spill.aktivFane === "ansatte") {
+        main.innerHTML = renderAnsatte();
+      } else if (spill.aktivFane === "lab") {
+        main.innerHTML = renderLab();
+      } else {
+        main.innerHTML = renderSelskap();
+      }
+    }
+
+    function oppdaterAlt() {
+      renderTopplinje();
+      renderBunnmeny();
+      renderInnhold();
+    }
+
+    // =========================================================================
+    // HENDELSESHÅNDTERING
+    // =========================================================================
+    function avbrytLangtTrykk() {
+      if (langtTrykkTimer) {
+        clearTimeout(langtTrykkTimer);
+        langtTrykkTimer = null;
+      }
+      langtTrykkStart = null;
+    }
+
+    function settOppHendelser() {
+      document.querySelector(".bottom-nav").addEventListener("click", (e) => {
+        const btn = e.target.closest(".nav-btn");
+        if (!btn) {
+          return;
+        }
+        spill.aktivFane = btn.dataset.tab;
+        visNullstillKnapp = false;
+        bekreftNullstill = false;
+        bekreftBorsnotering = false;
+        avbrytLangtTrykk();
+        lagreTilstand();
+        oppdaterAlt();
+      });
+
+      document.getElementById("achievement-toast").addEventListener("click", () => {
+        document.getElementById("achievement-toast").classList.add("hidden");
+      });
+
+      const mainEl = document.getElementById("main-content");
+
+      // Langt trykk på tittelen i Selskap-fanen for å vise Nullstill lagring
+      mainEl.addEventListener("pointerdown", (e) => {
+        const title = e.target.closest("#company-title");
+        if (!title) {
+          return;
+        }
+        avbrytLangtTrykk();
+        langtTrykkStart = { x: e.clientX, y: e.clientY };
+        langtTrykkTimer = setTimeout(() => {
+          langtTrykkTimer = null;
+          visNullstillKnapp = !visNullstillKnapp;
+          bekreftNullstill = false;
+          renderInnhold();
+        }, SPILL_KONFIG.langtTrykkMs);
+      });
+
+      mainEl.addEventListener("pointermove", (e) => {
+        if (!langtTrykkTimer || !langtTrykkStart) {
+          return;
+        }
+        const dx = Math.abs(e.clientX - langtTrykkStart.x);
+        const dy = Math.abs(e.clientY - langtTrykkStart.y);
+        if (dx > 12 || dy > 12) {
+          avbrytLangtTrykk();
+        }
+      });
+
+      mainEl.addEventListener("pointerup", avbrytLangtTrykk);
+      mainEl.addEventListener("pointercancel", avbrytLangtTrykk);
+      mainEl.addEventListener("pointerleave", avbrytLangtTrykk);
+
+      mainEl.addEventListener("click", (e) => {
+        const modelBtn = e.target.closest("[data-model]");
+        if (modelBtn && !modelBtn.disabled) {
+          spill.valg.modellId = modelBtn.dataset.model;
+          lagreTilstand();
+          renderInnhold();
+          return;
+        }
+
+        const segBtn = e.target.closest("[data-segment]");
+        if (segBtn && !segBtn.disabled) {
+          spill.valg.segmentId = segBtn.dataset.segment;
+          lagreTilstand();
+          renderInnhold();
+          return;
+        }
+
+        const campBtn = e.target.closest("[data-campaign]");
+        if (campBtn && !campBtn.disabled) {
+          spill.valg.kampanjeId = campBtn.dataset.campaign;
+          lagreTilstand();
+          renderInnhold();
+          return;
+        }
+
+        const stepBtn = e.target.closest("[data-stat-idx]");
+        if (stepBtn && !stepBtn.disabled) {
+          const idx = Number(stepBtn.dataset.statIdx);
+          const delta = Number(stepBtn.dataset.delta);
+          const sumNaa = spill.valg.poeng.reduce((a, b) => a + b, 0);
+          const neste = spill.valg.poeng[idx] + delta;
+          if (neste >= 0 && sumNaa + delta <= SPILL_KONFIG.poengSumKrav) {
+            spill.valg.poeng[idx] = neste;
+            lagreTilstand();
+            renderInnhold();
+          }
+          return;
+        }
+
+        const upgradeBtn = e.target.closest("[data-upgrade]");
+        if (upgradeBtn && !upgradeBtn.disabled) {
+          kjopOppgradering(upgradeBtn.dataset.upgrade);
+          return;
+        }
+
+        const employeeBtn = e.target.closest("[data-employee]");
+        if (employeeBtn && !employeeBtn.disabled) {
+          ansettEllerSiOpp(employeeBtn.dataset.employee);
+          return;
+        }
+
+        const labBtn = e.target.closest("[data-lab-project]");
+        if (labBtn && !labBtn.disabled) {
+          startLabProsjekt(labBtn.dataset.labProject);
+          return;
+        }
+
+        if (e.target.closest("#repeat-last-btn")) {
+          gjentaSisteOppsett();
+          return;
+        }
+
+        if (e.target.closest("#apply-notebook-btn")) {
+          brukNotatbokPoeng();
+          return;
+        }
+
+        if (e.target.closest("#accept-contract-btn")) {
+          godtaKontrakt();
+          return;
+        }
+
+        if (e.target.closest("#ignore-contract-btn")) {
+          ignorerKontrakt();
+          return;
+        }
+
+        if (e.target.closest("#toggle-rush-btn")) {
+          if (spill.tekniskGjeld < SPILL_KONFIG.tekniskGjeld.maks) {
+            spill.valg.skyndDeg = !spill.valg.skyndDeg;
+            lagreTilstand();
+            renderInnhold();
+          }
+          return;
+        }
+
+        if (e.target.closest("#start-train-btn")) {
+          startTrening("modell");
+          return;
+        }
+
+        if (e.target.closest("#cleanup-btn")) {
+          startTrening("ryddOpp");
+          return;
+        }
+
+        if (e.target.closest("#next-cycle-btn")) {
+          spill.sisteResultat = null;
+          lagreTilstand();
+          oppdaterAlt();
+          sjekkOgUtlosOverraskelse();
+          return;
+        }
+
+        if (e.target.closest("#prestige-btn")) {
+          if (!kanBorsnotere()) {
+            return;
+          }
+          if (!bekreftBorsnotering) {
+            bekreftBorsnotering = true;
+            renderInnhold();
+          } else {
+            utforBorsnotering();
+          }
+          return;
+        }
+
+        if (e.target.closest("#reset-save-btn")) {
+          if (!bekreftNullstill) {
+            bekreftNullstill = true;
+            renderInnhold();
+          } else {
+            bekreftNullstill = false;
+            visNullstillKnapp = false;
+            localStorage.removeItem(SPILL_KONFIG.lagringNokkel);
+            spill = lagStandardTilstand();
+            synkAvlededeVerdier();
+            lagreTilstand();
+            oppdaterAlt();
+          }
+        }
+      });
+
+      document.getElementById("surprise-actions").addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-surprise-choice]");
+        if (btn && !btn.disabled) {
+          haandterOverraskelseValg(btn.dataset.surpriseChoice);
+        }
+      });
+
+      document.getElementById("offline-close-btn").addEventListener("click", () => {
+        document.getElementById("offline-modal").classList.add("hidden");
+        sjekkOgVisInvestorbrev();
+      });
+
+      document.getElementById("investor-claim-btn").addEventListener("click", () => {
+        hentInvestorbrev();
+      });
+
+      window.addEventListener("beforeunload", lagreTilstand);
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "hidden") {
+          lagreTilstand();
+        } else if (document.visibilityState === "visible") {
+          sjekkOgVisInvestorbrev();
+        }
+      });
+    }
+
+    // =========================================================================
+    // OPPSTART
+    // =========================================================================
+    function init() {
+      spill = lastTilstand();
+      synkAvlededeVerdier();
+      sjekkPrestasjoner(false);
+      haandterOfflineFremdrift();
+      settOppHendelser();
+      oppdaterAlt();
+
+      if (spill.overraskelse.venterPaaValg) {
+        visOverraskelseModal();
+      } else {
+        sjekkOgVisInvestorbrev();
+      }
+
+      setInterval(lagreTilstand, SPILL_KONFIG.autolagringMs);
+      treningsIntervall = setInterval(sjekkTreningsFremdrift, 250);
+    }
+
+    init();
+  </script>
+</body>
+</html>

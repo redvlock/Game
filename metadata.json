@@ -1,0 +1,6 @@
+{
+  "name": "Serverrommet",
+  "description": "Bygg din egen AI-startup fra et lite serverrom til børsnotering.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
